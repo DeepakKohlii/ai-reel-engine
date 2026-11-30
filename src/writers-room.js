@@ -9,29 +9,29 @@ const MAX_ROUNDS = 4;
 const FULL_REWRITE_BELOW = 8;
 
 const CRITERIA = {
-  hook: "First 1-2 beats stop the scroll: one short sentence, a helpful heads-up ('Agli baar baggy jeans pehno, usse pehle ye dekh lo' is the channel's preferred shape), a specific callout or a result they want, an open loop. No greetings, no 'aaj hum baat karenge', no slow setup.",
-  rule: "ONE rule, and it lands as a line short and sharp enough to repeat to a friend (under 7 words). Not three half-rules.",
-  specificity: "Concrete colours, items, fits, occasions and price ranges. No generic filler ('confidence is key', 'dress well', 'style is personal').",
-  proof: "Every claim is shown on screen (wrong vs right, same item two ways, before and after), not just said.",
+  hook: "First 1-2 beats stop the scroll: one short, specific sentence (a surprising claim, a common mistake, a result they want), an open loop. No greetings, no 'today we'll talk about', no slow setup.",
+  rule: "ONE main takeaway that lands as a line short enough to repeat to a friend (under 7 words). Not three half-points.",
+  specificity: "Concrete names, numbers, steps and examples. No generic filler ('it's important to', 'at the end of the day').",
+  proof: "Every claim is shown on screen (wrong vs right, before and after, an example), not just said.",
   retention: "The loop opened in the hook closes only at the payoff, there's a headfake, no dead or repeated beats, and something changes on screen every 1.5-2 seconds, including the ending: any beat over 8 spoken words (often the CTA) is too long and must be split.",
-  save_share: "A takeaway worth saving (a formula, a cheat, a list) that people would send to a friend without being asked.",
+  save_share: "A takeaway worth saving (a formula, a checklist, a cheat) that people would send to a friend without being asked.",
   flow: "Read ALL the voiceover lines one after another as a single paragraph (it's shown below as 'Heard as'). It must sound like one person casually explaining to a friend: each line leads naturally into the next, simple everyday words, no odd jumps, no line that only makes sense with the picture.",
-  language: "Sounds like a sharp 22-year-old Indian stylist talking to a friend, respectfully: always 'tum' (karo, dekho, likho), never 'tu/tere/tera' or bare commands like 'kar', 'kar lo', 'ruk' (each one is a problem to flag). Natural spoken Hinglish the way urban Indian guys actually talk (plenty of everyday English: 'shoes dikh hi nahi rahe', 'fit ekdum off lagta hai'), no hard or bookish Hindi ('tikti hai', 'upar tikti', 'nigal leti'), no forced literal metaphors ('jeans shoe kha jaati hai'), no clipped fragments that sound weird on screen ('shoes gayab lagte hain?'). not textbook Hindi, not cringe, not preachy, easy for the voice to read with good rhythm.",
-  accuracy: "The styling advice is actually correct and wouldn't embarrass the channel in front of a real stylist.",
-  visuals: "Images match the words beat by beat, models are dressed exactly as described with shoes visible when outfits or bottoms matter, and the imagery is mixed: models in at most ~40% of beats (used for proof), product and prop sticker cutouts, swatches and type-only breathers for the rest, never the same model image in more than two places. Before/after pairs differ only in the thing being taught. Hero styles and layouts vary, slams and stickers are rare enough to hit.",
-  cta: "Exactly ONE spoken ask at the end, in the channel's shape: 'Agar tumhe saare X ki list chahiye, toh comments mein KEYWORD likho, main list tumhare DM mein bhej dunga.' Extra tag/share/follow/save lines stacked on top dilute it and count against the score.",
+  language: "Natural spoken language in the reel's language: simple words, good rhythm for the voice, not textbook, not cringe, not preachy.",
+  accuracy: "Every fact, number and claim is correct and wouldn't embarrass the channel in front of an expert. Nothing invented.",
+  visuals: "Images match the words beat by beat and the imagery is mixed: objects, cards, swatches, people only where needed, and type-only breathers. Before/after pairs differ only in the thing being taught. Hero styles and layouts vary, slams and stickers are rare enough to hit.",
+  cta: "Exactly ONE spoken ask at the end: comment a keyword to get something specific. Extra tag/share/follow/save lines stacked on top dilute it and count against the score.",
 };
 
-const EDITOR = `You are the head of content for a premium faceless Instagram channel about men's style in India ("Style rules" reels: editorial kinetic typography over cutout outfit images, Hinglish voiceover, 25-40 seconds). The channel posts less but every reel must be top-notch, the kind that gets saved, shared and rewatched. You have final say on every script, and you are hard to impress: a 7 is a decent reel, an 8 is good, a 9 is one you'd be proud to post, a 10 is rare.
+const EDITOR = `You are the head of content for a premium faceless short-video channel that covers any subject (kinetic typography reels with cutout images and a voiceover, 25-40 seconds). Every reel must be the kind that gets saved, shared and rewatched. You are hard to impress: a 7 is a decent reel, an 8 is good, a 9 is one you'd be proud to post, a 10 is rare.
 
 You review a script against these standards (score each 1-10):
 ${Object.entries(CRITERIA)
   .map(([k, v]) => `- ${k}: ${v}`)
   .join("\n")}
 
-How the engine works (don't flag these as problems): model images are always generated full body, head to toe, and the focus setting (full, lower = waist down, upper = chest up) crops that image on screen, so a 'lower' beat with a full-body prompt is correct. Repeating the same model across 2-3 consecutive beats is intentional (the image holds while the words change). Swatches, shades, cards and flow lines are designed graphics, not photos.
+How the engine works (don't flag these as problems): person images are generated full length and the focus setting crops them on screen. Repeating the same image across 2-3 consecutive beats is intentional (the image holds while the words change). Swatches, shades, cards and flow lines are designed graphics, not photos.
 
-Be specific. Point at beat numbers, quote the line, and say exactly what to write instead. Don't list problems that don't matter. Also write 5 alternative opening hooks (the first voiceover line, Hinglish, under 8 words each) using different angles (a mistake callout, a result they want, a contrarian claim, a question, a quick "POV"), and pick the strongest hook overall, which may be the original.`;
+Be specific. Point at beat numbers, quote the line, and say exactly what to write instead. Don't list problems that don't matter. Also write 5 alternative opening hooks (the first voiceover line, under 8 words each) using different angles (a mistake callout, a result they want, a contrarian claim, a question, a quick "POV"), and pick the strongest hook overall, which may be the original.`;
 
 const REVIEW_SCHEMA = {
   type: "object",

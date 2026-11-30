@@ -15,8 +15,8 @@ const API = `You write one motion for a reel renderer (Node, @napi-rs/canvas, 2D
 
 export default {
   id: "snake_case_id", name: "Short Name", group: "layout",
-  when: "One sentence: which moment of a men's style reel it's for (Hinglish script lines).",
-  needs: "What the beat must provide (e.g. kind outfit with 2-4 items, one product each).",
+  when: "One sentence: which moment of a reel it's for.",
+  needs: "What the beat must provide (e.g. kind group with 2-4 items, one product each).",
   fallback: "cards" | "float" | "sandwich" | "corner" | "side" | "hero",   // used when the beat is too short
   minBeat: seconds of voice it needs to play out (1.5-3),
   hold: extra seconds to hold after the words (0.3-0.6),
@@ -25,13 +25,13 @@ export default {
   timing(b) { ... },                // optional: after b.visualAt / b.t1 are known
   draw(r, b, t, exit) { ... },      // every frame
   sfx: (b) => [{ kind: "image_in" | "list_item" | "punchline", name: "pop" | "tick" | "swoosh" | "whoosh" | "boom", at: seconds, gain: 0.4-0.9, priority: 1-3 }],
-  demo: { voiceover: "Hinglish line", text: "On-screen words with ONE ~hero~ word", seconds: 3, visual: { kind: "asset" | "outfit" | "compare", asset_kind: "item" | "prop" | "model", asset_tags: [...], items: [{ label: "short", tags: [...] }], callouts: [] } },
+  demo: { voiceover: "spoken line", text: "On-screen words with ONE ~hero~ word", seconds: 3, visual: { kind: "asset" | "group" | "compare", asset_kind: "item" | "prop" | "model", asset_tags: [...], items: [{ label: "short", tags: [...] }], callouts: [] } },
 };
 
 geometry(): b.visual.images is [{ img, label, key }] (img is a loaded image with .width/.height; products and props are transparent cutouts). Store everything draw() needs in b.plugin = { id: "<same id>", ... } (plain numbers/objects and the image objects only; no canvases). Set b.textCenter = { x, y } and b.maxTextWidth for the words: the headline sits at about y = 0.2H across the top (0.05H-0.32H is theirs), so keep your visuals between about 0.34H and 0.87H (Instagram's buttons cover the bottom 13%) and inside 0.04W-0.96W. u = 1 at 1080 wide: multiply every pixel size by u.
 draw(): r.ctx is the 2D context (always ctx.save()/ctx.restore() around your changes), r.W, r.H, r.u, r.stickerOf(img) returns { canvas, pad } (the cutout with a white die-cut border; draw canvas at scale rect.w / img.width, offset by pad). t is the reel time in seconds; animate from dt = t - b.visualAt (entrance starts at 0), finish the move within about b.t1 - b.visualAt - 0.4, then keep a slow drift so the frame never freezes. exit goes 0 -> 1 over the beat's last 0.14s: multiply alpha by (1 - exit). Colours come from b.theme: bg, ink (text), accent (hero colour) — never hard-code a palette (white #FFFFFF, near-black and a red/green stamp are fine). b.index is the beat number (use it to vary direction). Fonts available: "Oswald SemiBold", "Inter Bold", "Caveat" (handwriting), "Instrument Serif Italic"; always add "Symbols" as a fallback family.
 Allowed imports ONLY: "../kit.js" (clamp01, easeOutCubic, easeInCubic, easeInOutCubic, easeOutBack, seeded(seed) -> random 0-1 function, isLight(hex), mix(hexA, hexB, k), drawCard(ctx, u, theme, { img, w, h, label, sticker }) draws a framed photo card centred on 0,0, penStroke(ctx, pts, k, { color, width }) draws a marker line through [[x,y],...] up to fraction k, loopPoints(cx, cy, rx, ry, seed) hand-drawn circle points, opaqueAt(img, fx, fy) whether the cutout has pixels there) and "@napi-rs/canvas" (createCanvas, only if you truly need an offscreen canvas; cache it in a module-level WeakMap).
-Rules: frames must be deterministic (no Math.random, Date, timers; use seeded()). No file, network, process or dynamic import access. Keep it one self-contained file under 250 lines. It must look premium and clean: no clutter, generous spacing, smooth easing, nothing overlapping the headline area. Adapt the idea to products and outfits (shoes, jeans, shirts, watches, belts) rather than copying the source's content.`;
+Rules: frames must be deterministic (no Math.random, Date, timers; use seeded()). No file, network, process or dynamic import access. Keep it one self-contained file under 250 lines. It must look premium and clean: no clutter, generous spacing, smooth easing, nothing overlapping the headline area. Adapt the idea to everyday objects (phones, books, tools, cups) rather than copying the source's content.`;
 
 const SPEC = {
   type: "object",

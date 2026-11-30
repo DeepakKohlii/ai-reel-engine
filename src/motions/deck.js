@@ -5,7 +5,7 @@ export default {
   name: "Swipe deck",
   group: "layout",
   when: "Going through options one by one ('pehla..., doosra..., teesra...'), alternatives, or 'ye nahi, ye nahi, ye'. A lighter, faster cousin of photo cards.",
-  needs: "kind outfit or compare with 2-4 items (one product each, short lowercase labels). The last item is the one that stays on screen.",
+  needs: "kind group or compare with 2-4 items (one product each, short lowercase labels). The last item is the one that stays on screen.",
   fallback: "cards",
   minBeat: 2.0,
   hold: 0.5,

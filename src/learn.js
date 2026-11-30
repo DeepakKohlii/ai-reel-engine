@@ -264,12 +264,12 @@ export async function transcribe(file, dir, duration, log) {
   return parts;
 }
 
-const ANALYST = `You are a senior short-form video designer and sound designer. You study a reel frame by frame (timestamped contact sheets) together with measurements taken from the file (scene cuts, on-screen colours, sound hits, the transcript) and write a precise, reusable style card, so a reel engine can adapt the style for a men's fashion channel in India. Describe what is actually there; be specific (sizes relative to the frame, positions, timings, colours as hex). Learn the style, never the content: no copying of their words, topics or images.
+const ANALYST = `You are a senior short-form video designer and sound designer. You study a reel frame by frame (timestamped contact sheets) together with measurements taken from the file (scene cuts, on-screen colours, sound hits, the transcript) and write a precise, reusable style card, so a reel engine can adapt the style for a channel on any subject. Describe what is actually there; be specific (sizes relative to the frame, positions, timings, colours as hex). Learn the style, never the content: no copying of their words, topics or images.
 
 The engine it's for already has (use these names; only list something as missing if it's genuinely not below):
 - Word lockups: small words + one hero word in script, serif, condensed or comic-sticker style (yellow, tilted, hard shadow), accent-coloured words, red label pills [LABEL], handwritten notes with hand-drawn curly arrows pointing at the right body part.
 - Text motions: rise (soft blur-in), mask (slide up from behind a line), typewriter, slam (huge skewed hit with shake), stack (tilted 3D column of lines building up, lyric-video style).
-- Layouts: sandwich (person standing inside the words, hero word tucked BEHIND him = depth layering), side (big cutout bleeding off one side), hero (outfit shot under a headline), float, edge (prop peeking/sliding in from the frame edge), cards (tilted polaroid/scrapbook photo cards with handwritten labels), closeup (chest-up with a giant word, optional black-and-white), flow (one item branching into 2-3 looks with animated connector lines = branch/tree diagram), slider (before/after divider reveal), verdict (red cross / green tick stamps), zoom (magnifier on a detail), scale (items on a line with a sliding marker), board (colour swatch stacks, paint strokes, shade grids). Also mosaic (frame packed with product cutouts that slide aside for the one hero piece), duo (tiny full-body figure on a giant close-up), corner (product tucked in the bottom-right of a type beat), dm (comment box typing the keyword, then a DM notification), and the motion library: ${Object.values(PLUGINS).map((p) => `${p.id} (${p.name}: ${p.when})`).join(", ")}.
+- Layouts: sandwich (person standing inside the words, hero word tucked BEHIND him = depth layering), side (big cutout bleeding off one side), hero (image under a headline), float, edge (prop peeking/sliding in from the frame edge), cards (tilted polaroid/scrapbook photo cards with handwritten labels), closeup (chest-up with a giant word, optional black-and-white), flow (one item branching into 2-3 looks with animated connector lines = branch/tree diagram), slider (before/after divider reveal), verdict (red cross / green tick stamps), zoom (magnifier on a detail), scale (items on a line with a sliding marker), board (colour swatch stacks, paint strokes, shade grids). Also mosaic (frame packed with product cutouts that slide aside for the one hero piece), duo (tiny full-body figure on a giant close-up), corner (product tucked in the bottom-right of a type beat), dm (comment box typing the keyword, then a DM notification), and the motion library: ${Object.values(PLUGINS).map((p) => `${p.id} (${p.name}: ${p.when})`).join(", ")}.
 - Backgrounds: solid colours per section with soft colour wipes between sections, textures (crumpled paper, grid paper, dot grid), film grain, a different palette every reel.
 - Cutouts: models, products, props (props/products as die-cut white-border stickers that pop in), held shots that drift and punch in on each new line.
 - A mid-reel engagement sticker (e.g. "Save karo") that sweeps across and parks in a corner; the comment keyword shown as a sticker word with its own pop.
@@ -277,7 +277,7 @@ The engine it's for already has (use these names; only list something as missing
 - Look options: letterbox (4:5 window between black bars), black-and-white cutouts with one colour exception, two-ink poster type (typeset "poster"), ghost words (pale until spoken), chromatic RGB fringe on fast moves, beat sync to the music.
 - Camera and transitions: snap word pops (lyric style), punch (instant extreme crop with blur), rotate-push, letter fly-through (dive into a letter of the hero word, next shot through its hole), giant hero word pinned to the top behind the model, plinth with smoke, duo (tiny figure on a giant close-up of the same person).
 - Fonts it can draw: ${FONT_FAMILIES.join(", ")}.
-Curate, don't catalogue. Keep ONLY what is genuinely useful for this channel (a faceless Indian men's style channel: cutout models and garments, Hinglish voiceover, premium and clean, one styling rule per reel) and would look good in it:
+Curate, don't catalogue. Keep ONLY what is genuinely useful for this channel (a faceless kinetic-typography channel on any subject: cutout images, voiceover, premium and clean, one idea per reel) and would look good in it:
 - Skip anything tied to the source's own content or genre (rap lyrics, memes, film posters, the creator's face), anything cheesy or odd for a style channel, heavy 3D/VFX, and anything that needs footage or assets we don't have.
 - visual_devices, transitions and sfx_rules: only the parts worth borrowing, each one something the engine has or can clearly do. It's fine to list just two or three.
 - worth_building: at most 3 new features, and only ones you're confident a 2D canvas engine can build well AND that would clearly lift this channel's reels. If nothing qualifies, leave it empty. Never list overkill.`;
@@ -429,7 +429,7 @@ const STYLE_SCHEMA = {
         properties: {
           title: { type: "string" },
           description: { type: "string", description: "Concrete enough to build: what it looks like, timings" },
-          why_it_fits: { type: "string", description: "Where it would lift a men's style reel" },
+          why_it_fits: { type: "string", description: "Where it would lift a reel" },
         },
       },
     },
@@ -502,12 +502,6 @@ export async function learnFromReel({ file, link = "", notes = "", log = () => {
     };
     await writeJson(path.join(dir, "style.json"), style);
     log(`Learned "${card.name}"`);
-    try {
-      const { learnPrinciples } = await import("./formats/aesthetic/learn-principles.js");
-      await learnPrinciples(style, { sheets, transcript: speech.map((p) => p.text).join(" "), log });
-    } catch (err) {
-      log(`  (Aesthetic principles skipped: ${err.message.slice(0, 120)})`);
-    }
     return style;
   } catch (err) {
     await fs.rm(dir, { recursive: true, force: true });

@@ -7,7 +7,7 @@ import { hash, readJson } from "./util.js";
 
 const LOW_QUALITY = /pollinations/;
 
-export const HOST_REFERENCE_PROMPT = `Full-body studio fashion photo of a young Indian man, 24 years old, wheatish skin, short textured black hair with a slight side part, light stubble, sharp jawline, calm confident expression, looking straight at the camera. He wears his signature outfit: an oatmeal-cream cotton overshirt worn open, a fitted white ribbed tank top underneath, relaxed wide-leg black trousers, clean white leather sneakers, and a thin silver watch on his left wrist. Standing straight, facing the camera, arms relaxed at his sides. The whole body is visible from head to toe with some empty space above the head and below the feet. Plain, even light-grey seamless studio background, soft diffused studio lighting, no props, no text, no logos. Photorealistic, sharp focus, high detail, shot on a full-frame camera with a 50mm lens. Vertical 9:16.`;
+export const HOST_REFERENCE_PROMPT = `Full-body studio photo of a friendly presenter in their late twenties, calm confident expression, looking straight at the camera, in simple plain clothes in muted colours. Standing straight, facing the camera, arms relaxed at his sides. The whole body is visible from head to toe with some empty space above the head and below the feet. Plain, even light-grey seamless studio background, soft diffused studio lighting, no props, no text, no logos. Photorealistic, sharp focus, high detail, shot on a full-frame camera with a 50mm lens. Vertical 9:16.`;
 
 export async function listNeeds({ slug } = {}) {
   const specs = new Map();
@@ -28,7 +28,7 @@ export async function listNeeds({ slug } = {}) {
     for (const b of s.beats ?? []) {
       const v = b.visual ?? {};
       if (v.kind === "asset") add({ kind: v.asset_kind || "model", tags: v.asset_tags, prompt: v.asset_prompt }, s.title);
-      if (v.kind === "outfit" || v.kind === "compare" || v.kind === "flow") {
+      if (v.kind === "group" || v.kind === "compare" || v.kind === "flow") {
         for (const it of v.items ?? []) {
           const kind = (it.asset_tags ?? []).includes("model") ? "model" : "item";
           add(itemSpec(it, kind), s.title);
@@ -61,8 +61,8 @@ export async function listNeeds({ slug } = {}) {
     const subject =
       spec.prompt ||
       (spec.kind === "host"
-        ? `the channel's host, a young Indian man, standing, pose: ${pose}`
-        : `${spec.kind === "item" ? "a single garment" : spec.kind === "prop" ? "an object" : "a young Indian man"}: ${spec.tags.join(", ")}`);
+        ? `the channel's host, standing, pose: ${pose}`
+        : `${spec.kind === "item" ? "a single object" : spec.kind === "prop" ? "an object" : "a person"}: ${spec.tags.join(", ")}`);
     needs.push({
       key: spec.key,
       kind: spec.kind,

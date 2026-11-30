@@ -37,12 +37,12 @@ function resolveLayout(v, align, vertical) {
   if (!v || v.kind === "none") return "type";
   if (PLUGINS[v.layout]?.accepts(v)) return v.layout;
   if (v.kind === "flow") return "flow";
-  if (["outfit", "compare"].includes(v.kind) && v.layout === "cards") return "cards";
+  if (["group", "compare"].includes(v.kind) && v.layout === "cards") return "cards";
   if (v.kind === "compare" && ["slider", "verdict"].includes(v.layout)) return v.layout;
-  if (["outfit", "compare"].includes(v.kind) && v.layout === "scale") return "scale";
-  if (["outfit", "compare"].includes(v.kind) && v.layout === "duo" && v.images.length >= 2) return "duo";
+  if (["group", "compare"].includes(v.kind) && v.layout === "scale") return "scale";
+  if (["group", "compare"].includes(v.kind) && v.layout === "duo" && v.images.length >= 2) return "duo";
   if (v.layout === "mosaic" && v.mosaic?.length && v.images.length) return "mosaic";
-  if (["swatches", "shades", "outfit", "compare"].includes(v.kind)) return "board";
+  if (["swatches", "shades", "group", "compare"].includes(v.kind)) return "board";
   const person = PERSON.has(v.assetKind);
   let chosen = v.layout && v.layout !== "auto" ? v.layout : null;
   if (chosen === "sandwich" && person) chosen = align === "center" ? "hero" : "side";
@@ -74,13 +74,12 @@ function stickerOutline(img) {
 }
 
 const BODY = [
-  [/\b(shoes?|sneakers?|boots?|loafers?|sole|canvas|kicks|joote|chappal|sandals?|derby|heels?)\b/i, { x: 0.12, y: 0.95 }],
-  [/\b(hem|break|ankle|socks?)\b/i, { x: 0.12, y: 0.88 }],
-  [/\b(jeans|pants?|trousers?|cargos?|chinos?|denim|shorts|fit|baggy|wide)\b/i, { x: 0.16, y: 0.66 }],
-  [/\b(belt|waist|tuck)\b/i, { x: 0.18, y: 0.47 }],
-  [/\b(watch|bracelet|wrist|ring)\b/i, { x: 0.36, y: 0.5 }],
-  [/\b(shirt|tee|t-shirt|tshirt|polo|jacket|overshirt|kurta|blazer|hoodie|sweater|knit|collar|chest)\b/i, { x: 0.2, y: 0.3 }],
-  [/\b(hair|face|beard|glasses|sunglasses|cap)\b/i, { x: 0.1, y: 0.07 }],
+  [/\b(feet|foot|shoes?|ankle)\b/i, { x: 0.12, y: 0.95 }],
+  [/\b(legs?|knees?)\b/i, { x: 0.16, y: 0.66 }],
+  [/\b(waist|belt)\b/i, { x: 0.18, y: 0.47 }],
+  [/\b(hands?|wrist|watch|phone)\b/i, { x: 0.36, y: 0.5 }],
+  [/\b(chest|shoulders?|collar)\b/i, { x: 0.2, y: 0.3 }],
+  [/\b(hair|face|eyes?|glasses|head)\b/i, { x: 0.1, y: 0.07 }],
 ];
 function noteTarget(...texts) {
   for (const t of texts) for (const [re, spot] of BODY) if (re.test(String(t ?? ""))) return spot;
@@ -1970,7 +1969,7 @@ export class EditorialRenderer {
       return;
     }
 
-    if ((v.kind === "outfit" || v.kind === "compare") && v.images.length) {
+    if ((v.kind === "group" || v.kind === "compare") && v.images.length) {
       const items = v.images.slice(0, 4);
       const n = items.length;
       const gap = (v.kind === "compare" ? 140 : 60) * u;

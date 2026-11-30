@@ -79,7 +79,7 @@ app.post("/api/create", wrap(async (req, res) => {
   writing.set(id, job);
   (async () => {
     const extra = [hook && `Open with this hook (adapt it if needed): ${hook}`, notes].filter(Boolean).join("\n");
-    const { writeScript } = req.body.format === "aesthetic" ? await import("./formats/aesthetic/writer.js") : await import("./formats/editorial/scriptwriter.js");
+    const { writeScript } = await import("./formats/editorial/scriptwriter.js");
     const script = await writeScript({ topic: topic.trim(), notes: extra, template: req.body.template });
     const slug = slugify(topic);
     await savePack(slug, script);
@@ -185,11 +185,11 @@ app.post("/api/script", wrap(async (req, res) => {
 }));
 
 async function finalVoiceStatus(dir, script) {
-  if (ttsEngine() !== "elevenlabs" || !["editorial", "aesthetic"].includes(script.format) || script.stage === "text") return null;
+  if (ttsEngine() !== "elevenlabs" || script.format !== "editorial" || script.stage === "text") return null;
   const lexicon = await loadPronunciations();
-  const ready = script.format === "aesthetic" || (script.speakMode === "mixed" && script.beats.every((b) => b.speak));
-  const lines = script.format === "aesthetic" ? script.lines.map((l) => applyPronunciations(l.voiceover, lexicon)) : script.beats.map((b) => applyPronunciations(ready ? b.speak : b.voiceover, lexicon));
-  const { key, chars } = finalVoiceInfo(lines, { english: script.format === "aesthetic" });
+  const ready = (script.speakMode === "mixed" && script.beats.every((b) => b.speak));
+  const lines = script.beats.map((b) => applyPronunciations(ready ? b.speak : b.voiceover, lexicon));
+  const { key, chars } = finalVoiceInfo(lines, { english: !script.beats.some((b) => b.speak) });
   const meta = await readJson(path.join(dir, "audio", "final-voice.json"));
   return { recorded: ready && meta?.key === key, outdated: !!meta && meta.key !== key, chars };
 }
@@ -394,7 +394,7 @@ app.put("/api/pronunciation", wrap(async (req, res) => {
 
 app.post("/api/voice-test", wrap(async (req, res) => {
   const { provider = "sarvam", speaker, text } = req.body;
-  const line = String(text || "Baggy jeans ke saath slim sneakers? Bhai, pair chhote lag rahe hain.").slice(0, 300);
+  const line = String(text || "Here is a quick test of this voice. Does it sound natural?").slice(0, 300);
   const dir = path.join(config.packsDir, ".voice-tests");
   await fs.mkdir(dir, { recursive: true });
   const out = path.join(dir, `${provider}-${speaker || "default"}-${Date.now()}.mp3`);
@@ -431,7 +431,7 @@ async function reelSpecs(slug) {
   if (!script) throw new Error("Pack not found");
   const picksFile = path.join(dir, "asset-picks.json");
   const picks = await readJson(picksFile, {});
-  const specs = script.format === "aesthetic" ? (await import("./formats/aesthetic/index.js")).imageSpecs(script) : collectSpecs(script);
+  const specs = collectSpecs(script);
   return { dir, script, picks, picksFile, specs };
 }
 
@@ -493,70 +493,6 @@ app.post("/api/packs/:slug/images/:key/upload", upload.single("file"), wrap(asyn
   }
 }));
 
-async function reelMedia(slug) {
-  const dir = packDir(path.basename(slug));
-  const script = await readJson(path.join(dir, "script.json"));
-  if (!script) throw new Error("Pack not found");
-  return { dir, script, M: await import("./formats/aesthetic/media.js") };
-}
-
-app.get("/api/packs/:slug/media", wrap(async (req, res) => {
-  const { dir, script, M } = await reelMedia(req.params.slug);
-  const out = [];
-  for (const m of M.mediaSpecs(script)) {
-    const file = await M.slotFile(dir, m.key);
-    const st = file ? await fs.stat(file) : null;
-    out.push({
-      ...m,
-      aiText: m.source === "ai" ? M.aiPrompt(m, script) : "",
-      startFrame: m.source === "ai" ? `/api/packs/${encodeURIComponent(path.basename(req.params.slug))}/media/${encodeURIComponent(m.key)}/start.png` : "",
-      file: file ? { url: `/packs/${path.basename(req.params.slug)}/refs/${encodeURIComponent(path.basename(file))}?v=${Math.round(st.mtimeMs)}`, video: M.CLIP.test(file) } : null,
-    });
-  }
-  res.json(out);
-}));
-
-app.get("/api/packs/:slug/media/:key/start.png", wrap(async (req, res) => {
-  const { dir, script, M } = await reelMedia(req.params.slug);
-  const slot = (script.media ?? []).find((m) => m.key === req.params.key && m.source === "ai");
-  if (!slot) return res.status(404).json({ error: "No AI clip with that name in this reel" });
-  res.type("png").set("Content-Disposition", `attachment; filename="${slot.key}-start.png"`).send(await M.startFrame(dir, script, slot));
-}));
-
-app.post("/api/packs/:slug/media/:key", upload.single("file"), wrap(async (req, res) => {
-  if (!req.file) return res.status(400).json({ error: "Choose a photo or a clip" });
-  try {
-    const { dir, script, M } = await reelMedia(req.params.slug);
-    const slot = (script.media ?? []).find((m) => m.key === req.params.key);
-    if (!slot) return res.status(404).json({ error: "That photo/clip isn't in this reel's plan" });
-    const ext = path.extname(req.file.originalname || "").toLowerCase();
-    const ok = slot.kind === "photo" ? M.PHOTO.test(ext) : M.CLIP.test(ext) || M.PHOTO.test(ext);
-    if (!ok) return res.status(400).json({ error: slot.kind === "photo" ? "Use a jpg, png or webp photo" : "Use an mp4, mov or webm clip (or a photo)" });
-    if (slot.source === "ai" && M.CLIP.test(ext)) {
-      const warning = await M.clipCheck(req.file.path).catch(() => "");
-      if (warning) {
-        await fs.mkdir(path.join(M.refDir(dir), "rejected"), { recursive: true });
-        await fs.rename(req.file.path, path.join(M.refDir(dir), "rejected", `${slot.key}-${Date.now()}${ext}`));
-        return res.status(400).json({ error: warning });
-      }
-    }
-    await fs.mkdir(M.refDir(dir), { recursive: true });
-    const old = await M.slotFile(dir, slot.key);
-    if (old) await fs.rm(old, { force: true });
-    await fs.rename(req.file.path, path.join(M.refDir(dir), `${slot.key}${ext}`));
-    res.json({ ok: true });
-  } finally {
-    await fs.rm(req.file.path, { force: true }).catch(() => {});
-  }
-}));
-
-app.delete("/api/packs/:slug/media/:key", wrap(async (req, res) => {
-  const { dir, M } = await reelMedia(req.params.slug);
-  const file = await M.slotFile(dir, path.basename(req.params.key));
-  if (file) await fs.rm(file, { force: true });
-  res.json({ ok: true });
-}));
-
 app.post("/api/packs/:slug/caption", wrap(async (req, res) => {
   const slug = path.basename(req.params.slug);
   const dir = packDir(slug);
@@ -566,15 +502,6 @@ app.post("/api/packs/:slug/caption", wrap(async (req, res) => {
   await rewriteCaption(dir, script, String(req.body?.notes ?? "").slice(0, 1000));
   await writeJson(path.join(dir, "script.json"), script);
   res.json({ caption: script.caption, hashtags: script.hashtags });
-}));
-
-app.get("/api/aesthetic/settings", wrap(async (_req, res) => res.json(await (await import("./formats/aesthetic/writer.js")).settings())));
-app.put("/api/aesthetic/settings", wrap(async (req, res) => {
-  const { settingsFile } = await import("./formats/aesthetic/writer.js");
-  const series = String(req.body?.series ?? "").trim().slice(0, 40);
-  const signoff = String(req.body?.signoff ?? "").trim().slice(0, 120);
-  await writeJson(settingsFile, { ...(series && { series }), ...(signoff && { signoff }) });
-  res.json({ ok: true });
 }));
 
 const motionJob = { state: "idle", log: [] };

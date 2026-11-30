@@ -1,18 +1,15 @@
 import { askJson, textPrompt } from "./claude.js";
-import * as classic from "./formats/classic.js";
-import * as aesthetic from "./formats/aesthetic/index.js";
 import * as editorial from "./formats/editorial/index.js";
-import * as fit from "./formats/fit.js";
 import { checkScript, publicSchema } from "./schema-check.js";
 import { withTemplate } from "./templates.js";
 import { performanceContext } from "./results.js";
 
 export { parseJsonReply, scriptProvider } from "./claude.js";
 
-export const FORMATS = { editorial, aesthetic, fit, classic };
+export const FORMATS = { editorial };
 
 export function getFormat(id) {
-  const f = FORMATS[id ?? "classic"];
+  const f = FORMATS[id ?? "editorial"];
   if (!f) throw new Error(`Unknown format "${id}"`);
   return f;
 }
@@ -69,7 +66,7 @@ export async function generateIdeas({ format, recent = [] }) {
 
 export const manualScriptPrompt = ({ format, topic, notes, template }) => {
   const f = getFormat(format);
-  return textPrompt(f.id === "editorial" ? withTemplate(f.brief, template) : f.brief, f.task({ topic, notes }), publicSchema(f.schema));
+  return textPrompt(withTemplate(f.brief, template), f.task({ topic, notes }), publicSchema(f.schema));
 };
 
 export const manualIdeasPrompt = ({ format, recent = [] }) =>

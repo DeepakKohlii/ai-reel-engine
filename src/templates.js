@@ -14,7 +14,6 @@ export const withTemplate = (system, id) => {
   return `${system}
 
 ## Template: ${t.name} (wins over everything above)
-This channel covers any subject. Follow the topic. Wherever the text above assumes clothes, outfits, styling, models or a male Indian audience, ignore that and apply the same craft to this topic. Do not bring up fashion unless the topic is fashion.
 ${t.guide}
-Write in clear, conversational English unless the notes or topic are in another language. Leave "speak" empty for English. Where a Hinglish line is required above, write its natural English equivalent. Images: "item" is any object, "prop" a supporting object, "model" a person (only when the topic needs one), "outfit" any group of 2-4 objects. Do not invent facts, quotes or statistics.`;
+Write in clear, conversational English unless the notes or topic are in another language. Leave "speak" empty for English. Do not invent facts, quotes or statistics.`;
 };

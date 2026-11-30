@@ -7,7 +7,7 @@ export default {
   id: "reveal",
   name: "Block reveal + glint",
   group: "layout",
-  when: "Revealing THE product the reel is about ('ye hai woh ek sneaker'), the answer after a build-up, a premium piece.",
+  when: "Revealing THE product the reel is about ('this is the one'), the answer after a build-up, a premium piece.",
   needs: "One product image (kind asset, asset_kind item or prop). Once per reel.",
   fallback: "sandwich",
   minBeat: 1.6,

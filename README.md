@@ -160,7 +160,6 @@ Copy `.env.example` to `.env` and fill in what you have.
 | `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID` | ElevenLabs voices |
 | `GEMINI_API_KEY` | Best image quality, with reference photos (paid per image) |
 | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | Free daily image quota with reference photos |
-| `PEXELS_API_KEY` | Stock footage for Quick tips (free) |
 
 ## Project layout
 

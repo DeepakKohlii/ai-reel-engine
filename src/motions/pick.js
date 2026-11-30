@@ -5,7 +5,7 @@ export default {
   name: "Pick one",
   group: "layout",
   when: "Eliminating options down to the right one: 'in sab mein se sirf ye', 'teen galat, ek sahi', the one pair worth buying.",
-  needs: "kind outfit with 3-4 items (one product each, short lowercase labels). The FIRST item is the right pick; the rest get struck off.",
+  needs: "kind group with 3-4 items (one product each, short lowercase labels). The FIRST item is the right pick; the rest get struck off.",
   fallback: "cards",
   minBeat: 2.2,
   hold: 0.55,

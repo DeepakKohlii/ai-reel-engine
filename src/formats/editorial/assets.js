@@ -34,7 +34,7 @@ export function collectSpecs(script) {
   (script.beats ?? []).forEach((b, i) => {
     const v = b.visual ?? {};
     if (v.kind === "asset") add({ kind: v.asset_kind || "model", tags: v.asset_tags ?? [], prompt: v.asset_prompt ?? "" }, i + 1);
-    if (v.kind === "outfit" || v.kind === "compare" || v.kind === "flow") {
+    if (v.kind === "group" || v.kind === "compare" || v.kind === "flow") {
       for (const item of v.items ?? []) {
         const kind = (item.asset_tags ?? []).includes("model") ? "model" : "item";
         add(itemSpec(item, kind), i + 1);
@@ -104,7 +104,7 @@ export async function resolveVisuals({ beats, picks = {}, generate = true, log =
     if (v.kind === "asset") {
       const r = await resolve({ tags: v.asset_tags, prompt: v.asset_prompt, kind: out.assetKind });
       if (r) out.images.push(r);
-    } else if (v.kind === "outfit" || v.kind === "compare" || v.kind === "flow") {
+    } else if (v.kind === "group" || v.kind === "compare" || v.kind === "flow") {
       for (const item of (v.items ?? []).slice(0, 4)) {
         const kind = (item.asset_tags ?? []).includes("model") ? "model" : "item";
         const r = await resolve(itemSpec(item, kind));
@@ -124,8 +124,8 @@ export async function resolveVisuals({ beats, picks = {}, generate = true, log =
         } catch {}
       }
     }
-    if (v.kind === "flow" && out.images.length < 2) out.kind = out.images.length ? "outfit" : "none";
-    if (["asset", "outfit", "compare"].includes(v.kind) && !out.images.length) {
+    if (v.kind === "flow" && out.images.length < 2) out.kind = out.images.length ? "group" : "none";
+    if (["asset", "group", "compare"].includes(v.kind) && !out.images.length) {
       if (generate) log(`  beat ${pad(i + 1)}: no image, showing ${out.colors.length ? "swatches" : "typography only"}`);
       out.kind = out.colors.length ? "swatches" : "none";
     }

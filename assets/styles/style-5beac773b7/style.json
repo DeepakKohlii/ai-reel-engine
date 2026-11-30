@@ -63,7 +63,7 @@
           "text": "#F2E6CC"
         }
       ],
-      "usage": "The background is the same cool light grey (#DDE3E6 to #CCDDDD) all the way through, with no colour changes between sections, and every cutout is converted to black and white. Red is the only saturated colour and marks the hero or punch word in about 70% of lines. It also shows up once as a prop, a red cube plinth with white smoke under the subject at 12.3s. Dark navy carries the connective words. Full colour is saved for one surprise insert (the vintage poster). For a fashion version, keep the garments B&W and let red be the only colour. Or allow one garment in full colour as the 'colour break' beat."
+      "usage": "The background is the same cool light grey (#DDE3E6 to #CCDDDD) all the way through, with no colour changes between sections, and every cutout is converted to black and white. Red is the only saturated colour and marks the hero or punch word in about 70% of lines. It also shows up once as a prop, a red cube plinth with white smoke under the subject at 12.3s. Dark navy carries the connective words. Full colour is saved for one surprise insert (the vintage poster). For a cutout version, keep the images B&W and let red be the only colour. Or allow one cutout in full colour as the 'colour break' beat."
     },
     "visual_devices": [
       {
@@ -75,7 +75,7 @@
       {
         "name": "Letter fly-through transition",
         "how": "The camera scales into one giant black letter of the current word (the 'B'). The subject can be seen through the letter's counters, then the black glyph fills the frame and the next shot appears. It takes about 0.3–0.5s with an ease-in scale of about 1×→12×.",
-        "when": "Changing between lines and outfits on a stressed word.",
+        "when": "Changing between lines and looks on a stressed word.",
         "engine": "have"
       },
       {
@@ -92,8 +92,8 @@
       },
       {
         "name": "Multi-pose cutout cast",
-        "how": "A new cutout of the same person in a different outfit and pose appears on almost every line. It is placed at different sizes (tiny figure at 20% height, mid-shot, close-up) and sometimes two at different scales in one frame (a small figure next to the big one at 0.3s, and a small figure sitting on a big close-up's shoulder at 4.3s).",
-        "when": "Each lyric line gets a new look. For a fashion channel, this maps to one outfit per line.",
+        "how": "A new cutout of the same person in a different pose appears on almost every line. It is placed at different sizes (tiny figure at 20% height, mid-shot, close-up) and sometimes two at different scales in one frame (a small figure next to the big one at 0.3s, and a small figure sitting on a big close-up's shoulder at 4.3s).",
+        "when": "Each lyric line gets a new look. For a editorial channel, this maps to one look per line.",
         "engine": "have"
       },
       {
@@ -118,7 +118,7 @@
     "transitions": [
       {
         "name": "Hard cut on beat",
-        "how": "A straight cut to a new pose or outfit, with the type block reset.",
+        "how": "A straight cut to a new pose or look, with the type block reset.",
         "timing": "9 cuts in 14.7s, about every 0.7–2s, always on a kick or snare."
       },
       {
@@ -139,7 +139,7 @@
     },
     "sound": {
       "music": "Hard Desi hip-hop or rap track at full level. It is the whole soundtrack, with no separate voiceover. Mean loudness is about -14.5 LUFS, and there is a thump or kick on the first frame at 0.15s.",
-      "voice": "Rapped vocals in Hinglish (from the song), not narration. For the fashion engine, use a punchy, rhythmic Hinglish VO or a beat-synced track and time the text to it.",
+      "voice": "Rapped vocals in Hinglish (from the song), not narration. For this engine, use a punchy, rhythmic Hinglish VO or a beat-synced track and time the text to it.",
       "sfx_rules": [
         {
           "event": "hook",
@@ -177,7 +177,7 @@
     },
     "script": {
       "hook": "It opens straight into the first bar with no intro card. The first words are on screen on frame 1 next to a confident full-body pose, plus a boom on the first frame.",
-      "structure": "Line-by-line lyric flow. Each bar gets its own shot and a new outfit or pose. The rhyme-end or stressed word of each bar becomes the red hero word, often huge and behind the subject. About every third bar gets a literal visual pun (a prop or meme image). The reel ends on a line with a literal prop image.",
+      "structure": "Line-by-line lyric flow. Each bar gets its own shot and a new pose. The rhyme-end or stressed word of each bar becomes the red hero word, often huge and behind the subject. About every third bar gets a literal visual pun (a prop or meme image). The reel ends on a line with a literal prop image.",
       "cta": "None in the source. For the engine, add the 'Save karo' sticker and the comment keyword after about 60% of the reel, but style them in the same two inks (red word, navy small word) so they don't break the poster look.",
       "tone": "Swaggering, confident, street-luxe and cinematic. Monochrome editorial feel with a hip-hop attitude."
     },

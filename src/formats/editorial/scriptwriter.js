@@ -114,33 +114,28 @@ export async function reviseScript(script, notes, { skipTighten = false, skipFre
   return skipTighten ? fresh : tighten(fresh);
 }
 
-const SHOE_WORDS = /\b(shoes?|sneakers?|sole|boots?|loafers?|joote|chappal|kicks)\b/i;
 export function enforceRules(script, prefs = null) {
   const beats = script.beats ?? [];
   const isModel = (v) => v?.asset_kind === "model" || (v?.items ?? []).some((it) => (it.asset_tags ?? []).includes("model"));
-  for (const b of beats) {
-    const v = b.visual;
-    if (isModel(v) && SHOE_WORDS.test(b.voiceover) && !["zoom", "closeup", "duo"].includes(v.layout)) v.focus = "lower";
-  }
   const product =
     beats.map((b) => b.visual).find((v) => v?.kind === "asset" && v.asset_kind === "item") ??
     beats.flatMap((b) => (b.visual?.items ?? []).filter((it) => !(it.asset_tags ?? []).includes("model")).map((it) => ({ asset_tags: it.asset_tags, asset_prompt: it.asset_prompt })))[0];
   const cap = Math.max(1, Math.floor(beats.length * 0.3));
   const modelBeats = beats.map((b, i) => (b.visual?.kind === "asset" && b.visual.asset_kind === "model" ? i : -1)).filter((i) => i >= 0);
-  const garmentsOf = (b) => (b.visual.asset_tags ?? []).filter((t) => t !== "model" && (/\s/.test(t) || /^(shirt|tee|tshirt|jacket|jeans|chinos|trousers|kurta|polo|shoes|sneakers|loafers|boots|blazer|overshirt)$/.test(t)));
-  const named = (b) => garmentsOf(b).filter((g) => g.split(" ").some((w) => new RegExp(`\\b${w}\\b`, "i").test(b.voiceover))).length;
+  const objectsOf = (b) => (b.visual.asset_tags ?? []).filter((t) => t !== "model" && (/\s/.test(t) || false));
+  const named = (b) => objectsOf(b).filter((g) => g.split(" ").some((w) => new RegExp(`\\b${w}\\b`, "i").test(b.voiceover))).length;
   let extra = modelBeats.length - cap;
   for (const i of modelBeats.filter((i) => i > 0).sort((a, c) => named(beats[c]) - named(beats[a]))) {
     if (extra <= 0) break;
     const b = beats[i];
-    const garments = garmentsOf(b);
-    const inLine = garments.filter((g) => g.split(" ").some((w) => new RegExp(`\\b${w}\\b`, "i").test(b.voiceover)));
-    const pick = (inLine.length >= 2 ? inLine : [...inLine, ...garments].filter((g, k, a) => a.indexOf(g) === k)).slice(0, 3);
+    const objects = objectsOf(b);
+    const inLine = objects.filter((g) => g.split(" ").some((w) => new RegExp(`\\b${w}\\b`, "i").test(b.voiceover)));
+    const pick = (inLine.length >= 2 ? inLine : [...inLine, ...objects].filter((g, k, a) => a.indexOf(g) === k)).slice(0, 3);
     if (pick.length < 2) continue;
     const near = [beats[i - 1], beats[i + 1]].some((x) => x?.visual?.layout === "cards");
     b.visual = {
       ...b.visual,
-      kind: "outfit",
+      kind: "group",
       asset_kind: "item",
       layout: near ? "auto" : "cards",
       focus: "full",

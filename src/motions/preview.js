@@ -15,41 +15,41 @@ const V = (kind, layout, extra = {}) => ({ kind, layout, style: "tiles", asset_k
 const item = (label, ...tags) => ({ label, hex: "", asset_tags: tags, asset_prompt: "" });
 const model = (...tags) => V("asset", "side", { asset_kind: "model", asset_tags: ["model", ...tags] });
 const NONE = V("none", "auto");
-const SHOES = [item("chunky", "sneakers", "white", "chunky"), item("canvas", "sneakers", "white", "canvas"), item("loafers", "loafers", "suede", "tan"), item("boots", "boots", "black", "chunky")];
+const PICKS = [item("notebook", "notebook", "paper"), item("laptop", "laptop", "silver"), item("phone", "phone", "black"), item("tablet", "tablet", "white")];
 
 const DEMOS = {
-  letter_fly: [["Agli baar baggy jeans pehno", "Agli baar ~BAGGY~ jeans", NONE, { transition: "letter" }, 2.4], ["Toh shoes pe dhyan do", "Shoes pe / *dhyan do*", model("baggy jeans", "chunky sneakers"), { align: "left" }, 2.2]],
-  ghost_words: [["Plain upper, patla sole, chhota logo", "Plain upper / patla sole / ~chhota logo~", V("asset", "corner", { asset_tags: ["sneakers", "white"] }), { ghost: "yes" }, 3]],
-  giant_word: [["Sabse zaroori hai fit", "Sabse zaroori / ~FIT~", model("navy tee", "light jeans"), { hero_size: "giant", align: "center" }, 2.8]],
-  slam: [["Ye galti mat karna", "Ye ~GALTI~ / mat karna", NONE, { motion: "slam" }, 2.4]],
-  snap: [["Clean, simple, sharp", "Clean / simple / ~sharp~", V("asset", "corner", { asset_tags: ["loafers", "tan"] }), { motion: "snap" }, 2.4]],
-  stack: [["Pehla fit", "Pehla ~FIT~", NONE, { motion: "stack" }, 1.2], ["Doosra colour", "Doosra ~COLOUR~", NONE, { motion: "stack" }, 1.2], ["Teesra shoes", "Teesra ~SHOES~", NONE, { motion: "stack" }, 1.4]],
-  caption: [["Ek plain white sneaker sab kuch sambhal leta hai", "Ek plain ~white~ sneaker", V("asset", "hero", { asset_tags: ["sneakers", "white", "canvas"] }), { text_style: "caption" }, 3.2]],
-  punch: [["Dekho hem kaise pool ho raha hai", "Hem ~pool~ ho raha hai", model("baggy jeans", "hem pooling"), { camera: "punch", align: "left" }, 2.6]],
-  rotate_push: [["Aur yahi sabse bada mistake hai", "Sabse bada ~MISTAKE~", model("mistake", "black belt"), { camera: "rotate", align: "left" }, 2.6]],
-  cards: [["Chunky, canvas, loafers, boots", "Tumhare ~options~", V("outfit", "cards", { items: SHOES }), {}, 3]],
-  flow: [["Ek white sneaker, teen looks", "1 sneaker / ~3 looks~", V("flow", "auto", { items: [item("white sneaker", "sneakers", "white"), item("casual", "model", "olive tee", "white sneakers"), item("smart", "model", "sky blue shirt", "white sneakers"), item("festive", "model", "yellow kurta", "white sneakers")] }), {}, 3.4]],
-  slider: [["Same jeans, bas shoes badle", "Same jeans / ~shoes badle~", V("compare", "slider", { items: [item("flat canvas", "model", "baggy jeans", "flat canvas"), item("chunky sole", "model", "baggy jeans", "chunky sneakers", "white tee")] }), {}, 3]],
-  verdict: [["Slim sneakers nahi, chunky sneakers haan", "~Galat~ vs sahi", V("compare", "verdict", { items: [item("slim", "sneakers", "white", "canvas"), item("chunky", "sneakers", "white", "chunky")] }), {}, 3]],
-  zoom: [["Dekho shoes kaise dab gaye", "Shoes ~dab~ gaye", V("asset", "zoom", { asset_kind: "model", asset_tags: ["model", "baggy jeans", "slim sneakers"] }), { align: "left" }, 3]],
-  scale: [["Slim, straight, phir baggy", "Fit ka ~order~", V("outfit", "scale", { items: [item("slim", "silhouette", "slim jeans"), item("straight", "silhouette", "straight jeans"), item("baggy", "silhouette", "baggy jeans")] }), {}, 3]],
-  mosaic: [["Tumhe ye sab nahi chahiye, bas ye ek", "Bas ~ye ek~", V("asset", "mosaic", { asset_tags: ["sneakers", "white", "chunky"] }), {}, 3.4]],
-  duo: [["Fit bhi, detail bhi", "Fit bhi / ~detail bhi~", V("outfit", "duo", { items: [item("close", "model", "navy tee", "light jeans"), item("full", "model", "navy tee", "light jeans", "chunky sneakers")] }), {}, 3]],
-  closeup: [["Confidence yahin se aata hai", "~CONFIDENCE~", V("asset", "closeup", { asset_kind: "model", asset_tags: ["model", "olive", "overshirt"], style: "mono" }), {}, 2.6]],
-  corner: [["Rule simple hai, jitna plain utna versatile", "Jitna ~plain~ / utna versatile", V("asset", "corner", { asset_tags: ["sneakers", "white", "canvas"] }), {}, 3]],
-  dm_ending: [["Comments mein SHOES likho", "Comments mein / ~SHOES~", V("none", "dm"), {}, 2.6], ["Main list tumhare DM mein bhej dunga", "List tumhare ~DM~ mein", V("none", "dm"), {}, 2.4]],
-  plinth: [["Ye hai hero look", "Hero ~look~", V("asset", "hero", { asset_kind: "model", asset_tags: ["model", "navy tee", "light jeans", "chunky sneakers"], plinth: "yes" }), { align: "center" }, 3]],
-  callouts: [["Plain upper, patla sole, chhota logo", "Kya ~check~ karein", V("asset", "callouts", { asset_tags: ["sneakers", "white", "chunky"], callouts: ["plain upper", "small logo", "chunky sole"] }), {}, 3.4]],
-  deck: [["Chunky, canvas, loafers, ya boots", "Kaunsa ~pair~", V("outfit", "deck", { items: SHOES }), {}, 3.4]],
-  pick: [["In sab mein se sirf ye ek", "Sirf ~ye ek~", V("outfit", "pick", { items: SHOES }), {}, 3.4]],
-  reveal: [["Ye hai woh ek sneaker", "Woh ~ek~ sneaker", V("asset", "reveal", { asset_tags: ["sneakers", "white", "chunky"] }), {}, 2.8]],
+  letter_fly: [["Planes never fly straight", "Planes never fly ~STRAIGHT~", NONE, { transition: "letter" }, 2.4], ["Look at the map", "Look at / *the map*", V("asset", "side", { asset_tags: ["globe", "blue"] }), { align: "left" }, 2.2]],
+  ghost_words: [["Short, clear, specific", "Short / clear / ~specific~", V("asset", "corner", { asset_tags: ["notebook", "paper"] }), { ghost: "yes" }, 3]],
+  giant_word: [["The secret is focus", "The secret / ~FOCUS~", V("asset", "side", { asset_tags: ["lightbulb", "warm"] }), { hero_size: "giant", align: "center" }, 2.8]],
+  slam: [["Don't make this mistake", "Don't make / this ~MISTAKE~", NONE, { motion: "slam" }, 2.4]],
+  snap: [["Clean, simple, sharp", "Clean / simple / ~sharp~", V("asset", "corner", { asset_tags: ["pencil", "yellow"] }), { motion: "snap" }, 2.4]],
+  stack: [["First the idea", "First the ~IDEA~", NONE, { motion: "stack" }, 1.2], ["Then the plan", "Then the ~PLAN~", NONE, { motion: "stack" }, 1.2], ["Then you ship", "Then you ~SHIP~", NONE, { motion: "stack" }, 1.4]],
+  caption: [["One small notebook changes everything", "One small ~notebook~", V("asset", "hero", { asset_tags: ["notebook", "paper"] }), { text_style: "caption" }, 3.2]],
+  punch: [["Look at the screen", "Look at the ~screen~", V("asset", "side", { asset_tags: ["laptop", "silver"] }), { camera: "punch", align: "left" }, 2.6]],
+  rotate_push: [["And that's the biggest mistake", "The biggest ~MISTAKE~", V("asset", "side", { asset_tags: ["clock", "alarm"] }), { camera: "rotate", align: "left" }, 2.6]],
+  cards: [["Notebook, laptop, phone, tablet", "Your ~options~", V("group", "cards", { items: PICKS }), {}, 3]],
+  flow: [["One idea, three outcomes", "1 idea / ~3 outcomes~", V("flow", "auto", { items: [item("idea", "lightbulb", "warm"), item("app", "phone", "black"), item("book", "book", "red"), item("talk", "microphone", "silver")] }), {}, 3.4]],
+  slider: [["Same desk, one change", "Same desk / ~one change~", V("compare", "slider", { items: [item("messy", "desk", "messy"), item("clean", "desk", "clean")] }), {}, 3]],
+  verdict: [["Not this, but this", "~Wrong~ vs right", V("compare", "verdict", { items: [item("wrong", "phone", "black"), item("right", "notebook", "paper")] }), {}, 3]],
+  zoom: [["Look at the corner", "Look at the ~corner~", V("asset", "zoom", { asset_tags: ["laptop", "silver"] }), { align: "left" }, 3]],
+  scale: [["Beginner, then pro, then expert", "The ~order~", V("group", "scale", { items: [item("beginner", "seedling", "green"), item("pro", "plant", "green"), item("expert", "tree", "green")] }), {}, 3]],
+  mosaic: [["You don't need all this, just this one", "Just ~this one~", V("asset", "mosaic", { asset_tags: ["notebook", "paper"] }), {}, 3.4]],
+  duo: [["The detail and the whole", "The detail / ~the whole~", V("group", "duo", { items: [item("close", "camera", "black"), item("full", "camera", "black")] }), {}, 3]],
+  closeup: [["Confidence starts here", "~CONFIDENCE~", V("asset", "closeup", { asset_kind: "model", asset_tags: ["model", "presenter"], style: "mono" }), {}, 2.6]],
+  corner: [["The rule is simple, keep it plain", "Keep it ~plain~", V("asset", "corner", { asset_tags: ["notebook", "paper"] }), {}, 3]],
+  dm_ending: [["Comment GUIDE", "Comment / ~GUIDE~", V("none", "dm"), {}, 2.6], ["I'll send it to your DMs", "Straight to your ~DM~", V("none", "dm"), {}, 2.4]],
+  plinth: [["Here is the hero", "The ~hero~", V("asset", "hero", { asset_tags: ["camera", "black"], plinth: "yes" }), { align: "center" }, 3]],
+  callouts: [["Screen, lens, button", "What to ~check~", V("asset", "callouts", { asset_tags: ["phone", "black"], callouts: ["screen", "lens", "button"] }), {}, 3.4]],
+  deck: [["Notebook, laptop, phone or tablet", "Which ~one~", V("group", "deck", { items: PICKS }), {}, 3.4]],
+  pick: [["Out of all of these, just this one", "Just ~this one~", V("group", "pick", { items: PICKS }), {}, 3.4]],
+  reveal: [["This is the one", "The ~one~", V("asset", "reveal", { asset_tags: ["notebook", "paper"] }), {}, 2.8]],
 };
 
 const PALETTE = [
   { name: "ink", bg: "#15171C", accent: "#E8C872", texture: "none" },
   { name: "bone", bg: "#EFEBE3", accent: "#C2452D", texture: "paper" },
   { name: "sage", bg: "#DDE3D6", accent: "#1F4B3A", texture: "none" },
-  { name: "denim", bg: "#1B2A4A", accent: "#9CC3E6", texture: "grid" },
+  { name: "indigo", bg: "#1B2A4A", accent: "#9CC3E6", texture: "grid" },
 ];
 
 async function codeHash(m) {
@@ -65,7 +65,7 @@ function demoFor(id) {
   const d = PLUGINS[id]?.demo;
   if (!d) return null;
   const v = d.visual ?? {};
-  const visual = V(v.kind ?? "outfit", id, {
+  const visual = V(v.kind ?? "group", id, {
     asset_kind: v.asset_kind ?? "item",
     asset_tags: v.asset_tags ?? [],
     items: (v.items ?? []).map((it) => item(it.label ?? "", ...(it.tags ?? []))),

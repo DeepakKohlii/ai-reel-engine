@@ -11,10 +11,10 @@ function beatPropsEarly() {
   return schema.properties.beats.items.properties;
 }
 
-const QA = `You are the final quality check for a short Instagram reel (men's style, India) before the creator sees it. You get contact sheets: each tile is one moment of the reel, labelled with its beat number and whether it's mid-animation or settled. Be strict and practical: flag only things a viewer would notice or that look amateur.
+const QA = `You are the final quality check for a short Instagram reel  before the creator sees it. You get contact sheets: each tile is one moment of the reel, labelled with its beat number and whether it's mid-animation or settled. Be strict and practical: flag only things a viewer would notice or that look amateur.
 
 Check every beat for:
-- Text covering a face or the thing the line is about (shoes, the garment being discussed).
+- Text covering a face or the thing the line is about (the object or detail being discussed).
 - Text that's cut off, overlapping other text, or unreadable against what's behind it.
 - A model that's too small to read, badly cropped, or with shoes cut off when shoes matter.
 - Image animations that look clumsy or cheap (odd pedestals, awkward tilts, jarring jumps), and visuals that don't match the words.
@@ -36,7 +36,7 @@ For each problem, give the smallest fix as ONE beat field set to EXACTLY one of 
 - focus: full | lower | upper   (full = head to toe, lower = waist down, upper = chest up)
 - plinth: no | yes
 - image: product   (the picture is empty, wrong or doesn't match the line: swap it for the reel's own main product, tucked in the corner)
-What the layouts do (so a fix doesn't make things worse): sandwich = the model stands inside the words and the hero word may tuck BEHIND him (never use it to fix text overlapping a model); side = model on one side, words on the other (the usual fix for text over a model: set align to the side away from him); hero = outfit under a headline; float = image below the words; cards = photo cards under the words; closeup = chest-up with a giant word.
+What the layouts do (so a fix doesn't make things worse): sandwich = the model stands inside the words and the hero word may tuck BEHIND him (never use it to fix text overlapping a model); side = model on one side, words on the other (the usual fix for text over a model: set align to the side away from them); hero = image under a headline; float = image below the words; cards = photo cards under the words; closeup = chest-up with a giant word.
 Use field "manual" (value = what to change) only when it needs a new image or different words. Frames labelled "moving" are mid-transition on purpose (a letter fly-through or camera move): judge readability on the settled frames. Don't flag things that are fine.`;
 
 const FIXABLE = ["camera", "transition", "hero_size", "ghost", "motion", "align", "layout", "focus", "plinth", "image", "manual"];

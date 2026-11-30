@@ -16,7 +16,7 @@ export default {
   name: "Detail callouts",
   group: "layout",
   when: "Naming what makes one product right: 'plain upper, patla sole, chhota logo', the details to check before buying, what makes it premium.",
-  needs: "One product image (kind asset, asset_kind item, or outfit with 1 item) and visual.callouts: 2-3 labels of 1-2 words, each naming a part of it (sole, upper, logo, laces, stitching, buckle).",
+  needs: "One product image (kind asset, asset_kind item, or group with 1 item) and visual.callouts: 2-3 labels of 1-2 words, each naming a part of it (screen, lens, handle, button).",
   fallback: "float",
   minBeat: 2.0,
   hold: 0.5,

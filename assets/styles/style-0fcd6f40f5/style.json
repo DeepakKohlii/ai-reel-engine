@@ -74,7 +74,7 @@
     "visual_devices": [
       {
         "name": "Lone object on paper",
-        "how": "One die-cut garment or accessory (no white border, faint contact shadow) centred at about 25% frame width on grain-textured cream, with a subtitle caption below. The object pops in (scale 0.9 to 1.0 over 150 ms) and drifts or scales about 3% over its hold. The next beat hard-cuts to the next object in the same spot.",
+        "how": "One die-cut cutout or accessory (no white border, faint contact shadow) centred at about 25% frame width on grain-textured cream, with a subtitle caption below. The object pops in (scale 0.9 to 1.0 over 150 ms) and drifts or scales about 3% over its hold. The next beat hard-cuts to the next object in the same spot.",
         "when": "Each item in an evolution or list: 'first this, then this, then this'",
         "engine": "have"
       },

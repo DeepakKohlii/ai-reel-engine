@@ -17,7 +17,6 @@
     <button id="newBtn" class="primary wide">+ New reel</button>
     <div class="label">Studio</div>
     <button id="homeBtn" class="wide nav">Start</button>
-    <button id="aestheticBtn" hidden></button>
     <button id="libraryBtn" class="wide nav">Asset library</button>
     <button id="stylesBtn" class="wide nav">Learn from a reel</button>
     <button id="motionsBtn" class="wide nav">Motion library</button>
@@ -158,11 +157,6 @@
             <p class="hint">Don't like one? <b>Regenerate</b> it, edit its prompt, drop in your own image (a product photo or one from the Gemini app), or copy the prompt for Gemini. Then click Build reel.</p>
             <div id="reelImages" class="reel-images"></div>
           </div>
-          <div class="card" id="mediaCard" hidden>
-            <h2>Photos &amp; clips <span id="mediaCount" class="muted"></span></h2>
-            <p class="hint">Filled automatically on Build: real clips come from Pexels (free to use), photos are made fresh by AI from the description (never copied, no real faces). Replace any of them by uploading or dropping your own on its card. AI clips need an image-to-video app: copy their prompt.</p>
-            <div id="reelMedia" class="reel-images"></div>
-          </div>
           <div id="editor"></div>
           <div class="card">
             <h2>Post caption</h2>
@@ -223,24 +217,6 @@
       <div id="stylesList"></div>
     </section>
 
-    <section id="aestheticView" hidden>
-      <h1>Aesthetic reels</h1>
-      <p class="muted">Calm, magazine-grade English reels: one quiet background, one subject, and small precise graphics on every word. Same flow as always: the script first (you approve it), then the plan, images (the same man in every outfit), the free draft voice and the render. The paid voice only when you click Record final voice.</p>
-      <form id="aestheticForm" class="card">
-        <h2>New aesthetic reel</h2>
-        <label>Topic<input name="topic" required placeholder="Any topic" /></label>
-        <label>Notes (optional)<input name="notes" placeholder="e.g. make it a which-looks-better, 3 sections, for broad guys" /></label>
-        <div class="row"><button class="primary" type="submit">Write the script</button><span id="aestheticMsg" class="hint"></span></div>
-      </form>
-      <details class="card">
-        <summary>Series settings</summary>
-        <label>Series name (cover + sign-off)<input id="aesSeries" /></label>
-        <label>Last line of guides<input id="aesSignoff" /></label>
-        <div class="row"><button id="aesSave">Save</button><span id="aesSettingsMsg" class="hint"></span></div>
-      </details>
-      <div id="aestheticList"></div>
-    </section>
-
     <section id="instagramView" hidden>
       <h1>Instagram</h1>
       <div id="igBody"></div>
@@ -258,7 +234,7 @@
 
     <section id="libraryView" hidden>
       <h1>Asset library</h1>
-      <p class="muted">Cutout images reused across reels. Backgrounds are removed automatically. Real photos and images from better free AI tools (Gemini, ChatGPT) look far better than the built-in generator, so upload those whenever you can. Tags are how reels find them (e.g. <code>model, olive, overshirt</code> or <code>tshirt, tee</code>).</p>
+      <p class="muted">Cutout images reused across reels. Backgrounds are removed automatically. Real photos and images from better free AI tools (Gemini, ChatGPT) look far better than the built-in generator, so upload those whenever you can. Tags are how reels find them (e.g. <code>laptop, silver</code> or <code>prop, clock</code>).</p>
       <div class="card" id="needsCard">
         <div class="row between">
           <h2>Images your reels need <span id="needsCount" class="muted"></span></h2>
@@ -293,7 +269,7 @@
             <label class="grow">Reference image 0<select class="ref"></select></label>
             <label class="grow">Reference image 1<select class="ref"></select></label>
           </div>
-          <p class="hint">With Cloudflare set up, references keep things consistent: "the same person as image 0, now pointing up", or try-on: "the man from image 0 wearing the shirt from image 1". Host poses automatically use the ★ host reference.</p>
+          <p class="hint">With Cloudflare set up, references keep things consistent: "the same person as image 0, now pointing up", or combine: "the person from image 0 holding the phone from image 1". Host poses automatically use the ★ host reference.</p>
           <div class="row"><button class="primary">Generate</button><span class="muted msg"></span></div>
         </form>
       </div>

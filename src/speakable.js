@@ -2,11 +2,11 @@ import { askJson } from "./claude.js";
 
 const RULES = {
   mixed: `- Hindi/Urdu words: Devanagari (pair -> पैर, hai -> है, mein -> में, kapde -> कपड़े, tumhe -> तुम्हें).
-- English words stay in English letters exactly as normally spelled (baggy jeans, chunky, sneakers, shoes, canvas, list, comments, return, style).
-- Short forms stay as written (DM, SHOES, T-shirt); money and numbers as the words spoken (₹4K -> चार हज़ार).
+- English words stay in English letters exactly as normally spelled (laptop, list, comments, focus, app).
+- Short forms stay as written (DM, AI, GPS); money and numbers as the words spoken (₹4K -> चार हज़ार).
 - End sentences with । (danda), keep commas and question marks: they drive the pauses.
-Example: "Agli baar baggy jeans pehno, usse pehle ye dekh lo." -> "अगली बार baggy jeans पहनो, उससे पहले ये देख लो।"`,
-  devanagari: `- Everything in Devanagari, spelled the way it's said, English words included (baggy -> बैगी, jeans -> जींस, shoes -> शूज़, canvas -> कैनवस, DM -> डी एम, 4K -> चार हज़ार).
+Example: "Agli baar laptop kharido, usse pehle ye dekh lo." -> "अगली बार laptop खरीदो, उससे पहले ये देख लो।"`,
+  devanagari: `- Everything in Devanagari, spelled the way it's said, English words included (laptop -> लैपटॉप, focus -> फोकस, DM -> डी एम, 4K -> चार हज़ार).
 - Keep all punctuation; it drives the pauses.`,
 };
 

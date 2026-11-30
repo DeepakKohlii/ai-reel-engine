@@ -29,24 +29,11 @@ const errorHtml = (err) => `<span class="error">${escapeHtml(err.message ?? err)
 
 const THEMES = ["cream", "espresso", "white", "butter", "blush", "navy", "olive"];
 const FORMAT_INFO = {
-  aesthetic: { title: "Aesthetic", desc: "Calm magazine-style English reels." },
   editorial: {
     title: "Kinetic typography",
     desc: "Editorial kinetic typography. Fully automatic.",
     topic: "Any topic",
     notes: "Series name/part, points to include, the vibe...",
-  },
-  fit: {
-    title: "AI fit (Comment LINK)",
-    desc: "Mirror-selfie outfit on an AI model with price tags.",
-    topic: "e.g. clean corporate fit under 2000, korean summer fit",
-    notes: "Paste your products, one per line: name | price | link",
-  },
-  classic: {
-    title: "Quick tips",
-    desc: "Bakchod Hinglish tips over stock/AI clips with captions.",
-    topic: "e.g. date outfits under 1500, mistakes that make you look short",
-    notes: "Products to feature, a joke you want in, the vibe...",
   },
 };
 
@@ -58,9 +45,9 @@ let current = null;
 let poll = null;
 
 function show(view) {
-  for (const id of ["homeView", "newView", "packView", "libraryView", "stylesView", "motionsView", "aestheticView", "instagramView"]) $(`#${id}`).hidden = id !== view;
+  for (const id of ["homeView", "newView", "packView", "libraryView", "stylesView", "motionsView", "instagramView"]) $(`#${id}`).hidden = id !== view;
   $("#health").hidden = view === "homeView";
-  const navFor = { homeView: "homeBtn", aestheticView: "aestheticBtn", libraryView: "libraryBtn", stylesView: "stylesBtn", motionsView: "motionsBtn", instagramView: "instagramBtn" };
+  const navFor = { homeView: "homeBtn", libraryView: "libraryBtn", stylesView: "stylesBtn", motionsView: "motionsBtn", instagramView: "instagramBtn" };
   $$("aside button.nav").forEach((b) => b.classList.toggle("active", b.id === navFor[view]));
 }
 
@@ -138,7 +125,6 @@ async function loadHealth() {
   }[provider];
   const missing = [];
   if (!hl.elevenlabs) missing.push("ELEVENLABS_API_KEY + ELEVENLABS_VOICE_ID (the free Mac voice is a placeholder)");
-  if (!hl.pexels) missing.push("PEXELS_API_KEY (stock footage for Quick tips)");
   if (hl.voice === "mac") missing.push("SARVAM_API_KEY (Indian Hinglish voices, ₹100 free) or ElevenLabs");
   if (hl.images === "pollinations")
     missing.push("CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN (free, better AI images) or GEMINI_API_KEY (paid ~₹3.5/image, Gemini-app quality)");
@@ -265,13 +251,12 @@ async function createReel({ topic, hook }, btn) {
 
 function renderScriptReview(s, f) {
   const card = $("#scriptCard");
-  card.hidden = !["editorial", "aesthetic"].includes(f);
+  card.hidden = !f === "editorial";
   if (card.hidden) return;
-  const aes = f === "aesthetic";
   const wordsOnly = s.stage === "text";
   const pending = s.approved === false;
   const plain = (t) => String(t ?? "").replace(/%[^%]*%/g, "").replace(/[~#*!^[\]]/g, "").replace(/\s*\/\s*/g, " / ").replace(/^\s*\/\s*|\s*\/\s*$/g, "").trim();
-  const lines = wordsOnly || aes ? s.lines : s.beats.map((b) => ({ voiceover: b.voiceover, on_screen: plain(b.text) }));
+  const lines = wordsOnly ? s.lines : s.beats.map((b) => ({ voiceover: b.voiceover, on_screen: plain(b.text) }));
   const notes = h("textarea", { rows: 3, placeholder: "What feels off? e.g. line 3 sounds weird, on-screen words don't make sense alone, make the middle flow better..." });
   const msg = h("span", { class: "hint" });
   const heard = h("p", { class: "heard" }, lines.map((l) => l.voiceover).join(" "));
@@ -304,7 +289,7 @@ function renderScriptReview(s, f) {
   const approve = run(async () => {
     await saveLines();
     await post(`/api/packs/${current.slug}/approve`);
-    msg.textContent = aes ? "Planning the reel, making the images (same man in every outfit), then building it with the free draft voice..." : "Designing the reel, then building it with the free draft voice...";
+    msg.textContent = "Designing the reel, then building it with the free draft voice...";
     startPolling();
   });
   const saveBtn = run(async () => {
@@ -321,11 +306,10 @@ function renderScriptReview(s, f) {
     stylePick.value = s.styleChoice ?? "auto";
   });
   const body = [
-    aes ? null : wordsOnly || pending ? h("label", {}, "Learned styles", stylePick) : s.styleName ? h("div", { class: "hint" }, `Trial copy of the learned style "${s.styleName}".`) : null,
+    wordsOnly || pending ? h("label", {}, "Learned styles", stylePick) : s.styleName ? h("div", { class: "hint" }, `Trial copy of the learned style "${s.styleName}".`) : null,
     h("div", { class: "hint" }, "Heard as (the whole voiceover, read in one go):"),
     heard,
-    aes && s.facts?.length ? h("div", { class: "hint" }, `Teaches: ${s.facts.join(" · ")}`) : null,
-    h("table", { class: "lines" }, h("tr", {}, h("th", {}, "#"), h("th", {}, "Voice says"), h("th", {}, aes ? "What we see" : "On screen")), ...rows.map((r) => r.tr)),
+    h("table", { class: "lines" }, h("tr", {}, h("th", {}, "#"), h("th", {}, "Voice says"), h("th", {}, "On screen")), ...rows.map((r) => r.tr)),
     wordsOnly ? h("div", { class: "hint" }, "Edit any line directly and click Save lines (free), or write notes and let Claude rewrite.") : h("div", { class: "hint" }, "This script is designed. Rewriting sends it back to this words stage; it's designed again when you approve."),
     h("label", {}, "Your notes for a rewrite", notes),
     h(
@@ -347,7 +331,7 @@ function renderScriptReview(s, f) {
 
 async function renderResults(slug, f) {
   const card = $("#resultsCard");
-  card.hidden = !["editorial", "aesthetic"].includes(f);
+  card.hidden = !f === "editorial";
   if (card.hidden) return;
   const r = await api(`/api/packs/${slug}/results`);
   const fields = ["views", "reach", "likes", "comments", "saves", "shares", "follows", "watch"];
@@ -455,7 +439,7 @@ async function openPack(slug) {
   const pack = await api(`/api/packs/${slug}`);
   current = { slug, script: pack.script, overrides: pack.overrides, timeline: pack.timeline, hasDavinci: pack.hasDavinci };
   const s = pack.script;
-  const f = s.format ?? "classic";
+  const f = s.format ?? "editorial";
   show("packView");
   $("#packFormat").textContent = FORMAT_INFO[f]?.title ?? f;
   $("#packTitle").textContent = s.title;
@@ -480,7 +464,7 @@ async function openPack(slug) {
     if (pack.status.state === "running") startPolling();
     return;
   }
-  ({ editorial: renderEditorial, aesthetic: renderAesthetic, fit: renderFit, classic: renderClassic })[f](s);
+  renderEditorial(s);
   $("#davinciBtn").hidden = f !== "editorial" || !pack.hasCut;
   $("#polishBtn").hidden = true;
   renderScriptReview(s, f);
@@ -499,12 +483,11 @@ async function openPack(slug) {
   }
   renderReview(s.review);
   renderQa(s.qa);
-  $("#selfCheckBtn").hidden = !["editorial", "aesthetic"].includes(f) || !pack.hasCut || locked;
+  $("#selfCheckBtn").hidden = !f === "editorial" || !pack.hasCut || locked;
   renderResults(slug, f);
   renderStatus(pack.status, pack.hasCut);
   renderPackNeeds();
   renderReelImages();
-  renderReelMedia();
   loadPacks();
   if (pack.status.state === "running") startPolling();
 }
@@ -631,7 +614,7 @@ function beatCard(b, i) {
           themePicker(b.theme),
           select(["left", "right", "center"], b.align, { "data-b": "align", title: "Alignment" }),
           select(["rise", "mask", "typewriter", "slam", "stack", "snap"], b.motion ?? "rise", { "data-b": "motion", title: "Text animation" }),
-          select(["none", "swatches", "shades", "asset", "outfit", "compare", "flow"], v.kind, { "data-v": "kind", title: "Visual" }),
+          select(["none", "swatches", "shades", "asset", "group", "compare", "flow"], v.kind, { "data-v": "kind", title: "Visual" }),
           select([...new Set([...LAYOUTS, v.layout ?? "auto"])], v.layout ?? "auto", { "data-v": "layout", title: "Image layout" }),
           select(["tiles", "strokes", "pills", "mono"], v.style ?? "tiles", { "data-v": "style", title: "Swatch style / mono photo" }),
           h("button", { class: "icon", title: "Add a beat after this", onclick: () => addBeat(card) }, "+"),
@@ -667,13 +650,13 @@ function beatCard(b, i) {
   card.orig = b;
   const syncVisibility = () => {
     const kind = $('[data-v="kind"]', card).value;
-    for (const [k, kinds] of Object.entries({ layout: ["asset", "outfit", "compare"], style: ["swatches", "asset"] })) $(`[data-v="${k}"]`, card).hidden = !kinds.includes(kind);
+    for (const [k, kinds] of Object.entries({ layout: ["asset", "group", "compare"], style: ["swatches", "asset"] })) $(`[data-v="${k}"]`, card).hidden = !kinds.includes(kind);
     const shown = {
       asset_tags: ["asset"],
       asset_kind: ["asset"],
       asset_prompt: ["asset"],
       colors: ["swatches", "shades"],
-      items: ["outfit", "compare", "flow"],
+      items: ["group", "compare", "flow"],
     };
     for (const [k, kinds] of Object.entries(shown)) $(`[data-v="${k}"]`, card).closest("label").hidden = !kinds.includes(kind);
   };
@@ -962,142 +945,12 @@ function collectEditorial(s) {
   s.beats = $$("#beats .beat-card").map(readBeat);
 }
 
-function renderFit(s) {
-  const override = current.overrides.find((f) => f.startsWith("scene-01."));
-  const rows = h("tbody", {});
-  const addRow = (p = {}) =>
-    rows.append(
-      h(
-        "tr",
-        {},
-        h("td", {}, h("input", { "data-p": "name", value: p.name ?? "", placeholder: "Navy knit polo" })),
-        h("td", {}, h("input", { "data-p": "color", value: p.color ?? "", placeholder: "navy" })),
-        h("td", {}, h("input", { "data-p": "price", value: p.price ?? "", placeholder: "₹699" })),
-        h("td", {}, h("input", { "data-p": "link", value: p.link ?? "", placeholder: "https://..." })),
-        h("td", {}, h("button", { class: "icon", onclick: (e) => e.target.closest("tr").remove() }, "×")),
-      ),
-    );
-  (s.products ?? []).forEach(addRow);
-
-  const copyBtn = (sel) =>
-    h("button", { class: "small", onclick: (e) => (navigator.clipboard.writeText($(sel).value), flash(e.target, "Copied!")) }, "Copy");
-
-  $("#editor").replaceChildren(
-    h(
-      "div",
-      { class: "card" },
-      h("h2", {}, "1. Your try-on clip"),
-      h(
-        "p",
-        { class: "hint" },
-        "Make it with a free virtual try-on tool plus image-to-video (steps in the try-on guide), then upload it here. Until then the build uses a rough AI preview.",
-      ),
-      h(
-        "div",
-        { class: "row" },
-        h(
-          "label",
-          { class: "upload small" },
-          override ? "Replace clip" : "Upload try-on clip",
-          h("input", { type: "file", accept: "video/*,image/*", hidden: true, onchange: (e) => uploadOverride(1, e.target.files[0]) }),
-        ),
-        override && h("span", { class: "muted" }, `Using ${override}`),
-        override && h("button", { class: "small", onclick: () => clearOverride(1) }, "Remove"),
-        h("a", { href: `/packs/${current.slug}/tryon-guide.md`, target: "_blank", class: "small" }, "Open try-on guide"),
-      ),
-    ),
-    h(
-      "div",
-      { class: "card" },
-      h("h2", {}, "2. Look"),
-      h(
-        "div",
-        { class: "row" },
-        h("label", { class: "grow" }, "Hook text (top of video)", h("input", { "data-f": "hook_text", value: s.hook_text })),
-        field("Look name", h("input", { "data-f": "look_name", value: s.look_name })),
-        field("Vibe", h("input", { "data-f": "vibe", value: s.vibe })),
-      ),
-      h("h2", {}, "Products (price tags + DM message)"),
-      h(
-        "table",
-        { class: "products" },
-        h("thead", {}, h("tr", {}, ...["Name", "Colour", "Price", "Affiliate link", ""].map((t) => h("th", { class: "hint" }, t)))),
-        rows,
-      ),
-      h("button", { class: "small", onclick: () => addRow() }, "+ Add product"),
-    ),
-    h(
-      "div",
-      { class: "card" },
-      h("h2", {}, "3. AI prompts"),
-      field("Model / try-on image prompt", h("textarea", { "data-f": "model_prompt", id: "fitModelPrompt", rows: 4 }, s.model_prompt)),
-      copyBtn("#fitModelPrompt"),
-      field("Image-to-video prompt", h("textarea", { "data-f": "video_prompt", id: "fitVideoPrompt", rows: 3 }, s.video_prompt)),
-      copyBtn("#fitVideoPrompt"),
-    ),
-  );
-}
-
-function collectFit(s) {
-  for (const el of $$("#editor [data-f]")) s[el.dataset.f] = el.value;
-  s.products = $$("#editor tbody tr")
-    .map((tr) => Object.fromEntries($$("[data-p]", tr).map((i) => [i.dataset.p, i.value.trim()])))
-    .filter((p) => p.name);
-}
-
-function renderClassic(s) {
-  $("#editor").replaceChildren(
-    ...s.scenes.map((scene, i) => {
-      const n = String(i + 1).padStart(2, "0");
-      const override = current.overrides.find((f) => f.startsWith(`scene-${n}.`));
-      const source = current.timeline?.scenes?.[i]?.source;
-      return h(
-        "div",
-        { class: "card scene" },
-        h("div", { class: "row between" }, h("strong", {}, `Scene ${n}${i === 0 ? " · HOOK" : ""}`), h("span", { class: "muted" }, source ?? "")),
-        field("On-screen text", h("input", { "data-s": "on_screen_text", value: scene.on_screen_text })),
-        field("Voiceover", h("textarea", { "data-s": "voiceover", rows: 2 }, scene.voiceover)),
-        h(
-          "div",
-          { class: "row" },
-          h("label", { class: "grow" }, "Visual", select(["stock_video", "ai_image", "ai_video"], scene.visual_type, { "data-s": "visual_type" })),
-          h("label", { class: "grow" }, "Highlight words", h("input", { "data-s": "highlight_words", value: tagsText(scene.highlight_words) })),
-        ),
-        field("Stock search", h("input", { "data-s": "stock_query", value: scene.stock_query })),
-        field("AI prompt", h("textarea", { "data-s": "ai_prompt", rows: 3 }, scene.ai_prompt)),
-        h(
-          "div",
-          { class: "row" },
-          h(
-            "label",
-            { class: "upload small" },
-            "Use my own clip/image",
-            h("input", { type: "file", accept: "video/*,image/*", hidden: true, onchange: (e) => uploadOverride(i + 1, e.target.files[0]) }),
-          ),
-          override && h("button", { class: "small", onclick: () => clearOverride(i + 1) }, "Remove my file"),
-          override && h("span", { class: "muted" }, `Using your file: ${override}`),
-        ),
-      );
-    }),
-  );
-}
-
-function collectClassic(s) {
-  $$("#editor .scene").forEach((el, i) => {
-    for (const input of $$("[data-s]", el)) {
-      const k = input.dataset.s;
-      s.scenes[i][k] = k === "highlight_words" ? textTags(input.value) : input.value;
-    }
-  });
-}
-
 function collectScript() {
   const s = structuredClone(current.script);
-  const f = s.format ?? "classic";
-  ({ editorial: collectEditorial, aesthetic: () => {}, fit: collectFit, classic: collectClassic })[f](s);
+  collectEditorial(s);
   s.caption = $("#caption").value;
   s.hashtags = $("#hashtags").value.split(/\s+/).filter(Boolean);
-  s.comment_keyword = $("#keyword").value.trim() || (f === "aesthetic" ? "" : "LINK");
+  s.comment_keyword = $("#keyword").value.trim();
   return s;
 }
 
@@ -1180,18 +1033,14 @@ function renderStatus(status, hasCut) {
   const base = `/packs/${current.slug}`;
   const bust = `?t=${Date.now()}`;
   $("#player").src = `${base}/rough-cut.mp4${bust}`;
-  const f = current.script.format ?? "classic";
+  const f = current.script.format ?? "editorial";
   const files = [
     ["rough-cut.mp4", "Reel (post this)"],
     [f === "editorial" && current.script.music?.file && current.script.music?.mode === "preview" ? "preview-with-music.mp4" : null, "Preview with music"],
     ["cover.png", "Cover"],
-    [f === "editorial" ? "voiceover.mp3" : f === "classic" ? "voiceover.m4a" : null, "Voiceover"],
-    [f === "classic" ? "captions.srt" : null, "Captions (.srt)"],
+    ["voiceover.mp3", "Voiceover"],
     ["caption.txt", "Post caption"],
-    [f === "fit" ? "dm-links.txt" : null, "DM links"],
-    [f === "fit" ? "tryon-guide.md" : null, "Try-on guide"],
     ["script.md", "Script"],
-    [f === "aesthetic" ? "image-prompts.md" : null, "Image prompts (Gemini)"],
   ].filter(([file]) => file);
   $("#links").innerHTML = files.map(([file, label]) => `<a href="${base}/${file}${bust}" target="_blank">${label}</a>`).join("");
   if (current.hasDavinci) {
@@ -1199,7 +1048,7 @@ function renderStatus(status, hasCut) {
       h("button", { class: "small", onclick: () => post(`/api/packs/${current.slug}/reveal`, { folder: "davinci" }) }, "📂 Open DaVinci folder"),
     );
   }
-  $("#coverBox").hidden = f === "classic";
+  $("#coverBox").hidden = false;
   const hasPreview = files.some(([file]) => file === "preview-with-music.mp4");
   $("#playerSwitch").hidden = !hasPreview;
   if (hasPreview) {
@@ -1228,7 +1077,7 @@ async function renderNeeds() {
 }
 
 async function renderReelImages() {
-  const isEditorial = current && ["editorial", "aesthetic"].includes(current.script.format ?? "classic");
+  const isEditorial = current && (current.script.format ?? "editorial") === "editorial";
   $("#imagesCard").hidden = !isEditorial;
   if (!isEditorial) return;
   const slug = current.slug;
@@ -1317,88 +1166,8 @@ function reelImageCard(slug, im) {
   return card;
 }
 
-async function renderReelMedia() {
-  const isAes = current?.script.format === "aesthetic";
-  $("#mediaCard").hidden = true;
-  if (!isAes) return;
-  const slug = current.slug;
-  const slots = await api(`/api/packs/${slug}/media`);
-  if (current?.slug !== slug) return;
-  $("#mediaCard").hidden = !slots.length;
-  const todo = slots.filter((m) => !m.file).length;
-  $("#mediaCount").textContent = slots.length ? `(${slots.length - todo}/${slots.length} added)` : "";
-  $("#reelMedia").replaceChildren(...slots.map((m) => reelMediaCard(slug, m)));
-}
-
-function reelMediaCard(slug, m) {
-  const msg = h("div", { class: "hint" });
-  const card = h("div", { class: "rimg" });
-  const upload = async (file) => {
-    if (!file) return;
-    const form = new FormData();
-    form.append("file", file);
-    card.classList.add("busy");
-    msg.textContent = "Uploading...";
-    try {
-      await api(`/api/packs/${slug}/media/${m.key}`, { method: "POST", body: form });
-      await renderReelMedia();
-      $("#stepLine").textContent = "Added. Click Build reel to use it.";
-    } catch (err) {
-      card.classList.remove("busy");
-      msg.innerHTML = errorHtml(err);
-    }
-  };
-  const remove = async () => {
-    await api(`/api/packs/${slug}/media/${m.key}`, { method: "DELETE" });
-    await renderReelMedia();
-  };
-  const ai = m.source === "ai";
-  const kindLabel = `${ai ? "AI clip (make in Gemini)" : m.kind === "photo" ? "Real photo" : "Real clip"}${m.optional ? " (optional: the model stands in)" : ""}`;
-  const preview = m.file
-    ? m.file.video
-      ? h("video", { src: m.file.url, muted: true, loop: true, controls: true, playsinline: true })
-      : h("img", { src: m.file.url, alt: m.what })
-    : ai
-      ? h("img", { src: m.startFrame, alt: "Start photo" })
-      : h("span", { class: "muted" }, "Not added yet");
-  card.append(
-    h("div", { class: "pic" }, preview),
-    h(
-      "div",
-      { class: "meta" },
-      h("b", {}, `${kindLabel}: ${m.key.replace(/_/g, " ")}`),
-      h("br"),
-      m.what,
-      h("br"),
-      `scene ${m.scenes.join(", ") || "-"}`,
-      ai && !m.file
-        ? h("div", { class: "hint" }, "In Gemini: choose Video, attach the start photo, paste the prompt, ask for vertical 9:16. Upload the clip here; until then the still scene stands in.")
-        : null,
-    ),
-    h(
-      "div",
-      { class: "btns" },
-      ...m.links.map((l) => h("a", { class: "button small", href: l.url, target: "_blank", rel: "noopener" }, l.label)),
-      ai ? h("a", { class: "button small", href: m.startFrame, download: `${m.key}-start.png` }, "Download start photo") : null,
-      ai ? h("button", { class: "small", onclick: (e) => (navigator.clipboard.writeText(m.aiText), flash(e.target, "Copied!")) }, "Copy prompt") : null,
-      ai ? h("a", { class: "button small", href: "https://gemini.google.com/app", target: "_blank", rel: "noopener" }, "Open Gemini") : null,
-      h("label", { class: "upload small" }, m.file ? "Replace" : "Upload", h("input", { type: "file", accept: m.kind === "photo" ? "image/*" : "video/*,image/*", hidden: true, onchange: (e) => upload(e.target.files[0]) })),
-      m.file ? h("button", { class: "small", onclick: remove }, "Remove") : null,
-    ),
-    msg,
-  );
-  card.addEventListener("dragover", (e) => (e.preventDefault(), card.classList.add("drag")));
-  card.addEventListener("dragleave", () => card.classList.remove("drag"));
-  card.addEventListener("drop", (e) => {
-    e.preventDefault();
-    card.classList.remove("drag");
-    upload(e.dataTransfer.files[0]);
-  });
-  return card;
-}
-
 async function renderPackNeeds() {
-  if (!current || (current.script.format ?? "classic") !== "editorial") return ($("#packNeedsCard").hidden = true);
+  if (!current || (current.script.format ?? "editorial") !== "editorial") return ($("#packNeedsCard").hidden = true);
   const slug = current.slug;
   const needs = (await api(`/api/packs/${slug}/needs`)).filter((n) => n.needsYou);
   if (current?.slug !== slug) return;
@@ -1908,70 +1677,3 @@ $("#rewriteCaptionBtn").onclick = async () => {
   }
 };
 
-$("#aestheticBtn").onclick = showAesthetic;
-
-async function showAesthetic() {
-  show("aestheticView");
-  const [packs, settings] = await Promise.all([api("/api/packs"), api("/api/aesthetic/settings")]);
-  $("#aesSeries").value = settings.series ?? "";
-  $("#aesSignoff").value = settings.signoff ?? "";
-  const mine = packs.filter((p) => p.format === "aesthetic");
-  $("#aestheticList").replaceChildren(
-    h("h2", {}, mine.length ? `Your aesthetic reels (${mine.length})` : "No aesthetic reels yet"),
-    ...mine.map((p) => h("div", { class: "card row between" }, h("div", {}, h("b", {}, p.title), h("div", { class: "hint" }, p.topic ?? "")), h("button", { onclick: () => openPack(p.slug) }, "Open"))),
-  );
-}
-
-$("#aestheticForm").onsubmit = async (e) => {
-  e.preventDefault();
-  const form = e.target;
-  const btn = form.querySelector("button");
-  const topic = form.topic.value.trim();
-  if (!topic) return;
-  setBusy(btn, true, "Writing...");
-  try {
-    const { id } = await post("/api/create", { topic, notes: form.notes.value.trim(), format: "aesthetic" });
-    for (;;) {
-      await new Promise((r) => setTimeout(r, 2000));
-      const job = await api(`/api/create/${id}`);
-      if (job.state === "error") throw new Error(job.error);
-      if (job.state === "done") {
-        $("#aestheticMsg").textContent = "";
-        form.reset();
-        return await openPack(job.slug);
-      }
-      $("#aestheticMsg").textContent = `Writing the script (usually 1-3 min). Nothing is generated until you approve it.`;
-    }
-  } catch (err) {
-    $("#aestheticMsg").innerHTML = errorHtml(err);
-  } finally {
-    setBusy(btn, false, "Write the script");
-  }
-};
-
-$("#aesSave").onclick = async () => {
-  await api("/api/aesthetic/settings", { method: "PUT", body: JSON.stringify({ series: $("#aesSeries").value, signoff: $("#aesSignoff").value }) });
-  $("#aesSettingsMsg").textContent = "Saved. New scripts use these.";
-};
-
-function renderAesthetic(s) {
-  const outfits = (s.outfits ?? []).map((o) => h("li", {}, h("b", {}, o.key.replace(/_/g, " ")), `: ${o.description}`));
-  const items = (s.items ?? []).map((o) => h("li", {}, h("b", {}, o.label), `: ${o.description}`));
-  const rows = (s.scenes ?? []).map((sc, i) =>
-    h("tr", {},
-      h("td", {}, String(i + 1)),
-      h("td", {}, sc.type),
-      h("td", {}, sc.lines.map((l) => s.lines[l]?.voiceover).join(" ")),
-      h("td", { class: "hint" }, [sc.title, sc.outfit && `outfit: ${sc.outfit}${sc.outfit2 ? ` vs ${sc.outfit2}` : ""}`, ...(sc.overlays ?? []).map((o) => `${o.kind}${o.text ? ` "${o.text.replace(/\n/g, " ")}"` : ""} on "${o.at_word}"`)].filter(Boolean).join(" · ")),
-    ),
-  );
-  $("#editor").replaceChildren(
-    h("div", { class: "card" },
-      h("h2", {}, "The plan"),
-      h("p", {}, h("b", {}, "The model: "), s.model?.description ?? ""),
-      h("details", {}, h("summary", {}, `Outfits (${outfits.length}) and products (${items.length})`), h("ul", {}, ...outfits), h("ul", {}, ...items)),
-      h("p", { class: "hint" }, "Images: upload your Gemini/ChatGPT images in the Images panel (prompts there, or the Image prompts file). Make the first outfit first; attach it as the reference for every other outfit so it's the same man. Real photos and clips: the Photos & clips panel. Shared chapter footage: drop named clips in assets/broll."),
-      h("table", { class: "lines" }, h("tr", {}, h("th", {}, "#"), h("th", {}, "Scene"), h("th", {}, "Voice"), h("th", {}, "On screen")), ...rows),
-    ),
-  );
-}

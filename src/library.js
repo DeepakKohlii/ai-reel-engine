@@ -178,14 +178,14 @@ export const imageProvider = () =>
   config.gemini.key ? "gemini" : config.cloudflare.accountId && config.cloudflare.token ? "cloudflare" : "pollinations";
 
 const STYLE = {
-  item: "high-end e-commerce product photograph of this single item, true-to-life material texture (leather grain, fabric weave, stitching, metal hardware with realistic reflections), accurate colour, three-quarter view, whole item visible and centered, soft natural contact shadow, plain light grey seamless studio background, no person, no mannequin, no hands, no text, no logo, photorealistic, sharp focus",
+  item: "high-end e-commerce product photograph of this single item, true-to-life material texture (surface grain, materials, realistic reflections), accurate colour, three-quarter view, whole item visible and centered, soft natural contact shadow, plain light grey seamless studio background, no person, no mannequin, no hands, no text, no logo, photorealistic, sharp focus",
   model:
-    "full body head to toe fashion lookbook photo, standing, the whole figure including both shoes clearly visible with space below the feet, plain light grey seamless studio background, soft even lighting, photorealistic, sharp focus, no text, no logo",
+    "full body photo of a person, standing, the whole figure visible with space below the feet, plain light grey seamless studio background, soft even lighting, photorealistic, sharp focus, no text, no logo",
   host:
     "full body head to toe photo, plain light grey seamless studio background, soft even lighting, photorealistic, sharp focus, no text, no logo",
   prop: "studio product photo, centered, whole object visible, plain light grey seamless background, soft lighting, no text, no logo",
   cover:
-    "editorial magazine cover photograph, vertical 9:16, the subject fills the frame as a tight crop, rich true-to-life texture, dramatic soft directional light, premium fashion campaign quality, calm negative space in the middle of the frame for a title, photorealistic, no text, no letters, no logo, no watermark",
+    "editorial magazine cover photograph, vertical 9:16, the subject fills the frame as a tight crop, rich true-to-life texture, dramatic soft directional light, premium campaign quality, calm negative space in the middle of the frame for a title, photorealistic, no text, no letters, no logo, no watermark",
 };
 
 export async function hostReference() {
@@ -214,11 +214,11 @@ async function generateNow({ prompt, tags, kind, referenceIds, refMode = "edit" 
   if (imageProvider() === "cloudflare") {
     let full = `${withLook(prompt, kind, refs.length > 0)}, ${STYLE[kind] ?? STYLE.prop}`;
     if (refs.length && kind === "model" && refMode === "person") {
-      full = `The same man as in image 0, with an identical face, hairstyle, skin tone and build, standing in the same pose and framing, now dressed differently. ${full}`;
+      full = `The same person as in image 0, with an identical face, hairstyle, skin tone and build, standing in the same pose and framing, now changed as described. ${full}`;
     } else if (refs.length && kind === "host") {
-      full = `The same man as in image 0, with an identical face, hairstyle, skin tone and outfit. ${full}`;
+      full = `The same person as in image 0, with an identical face, hairstyle, skin tone and clothes. ${full}`;
     } else if (refs.length && kind === "model") {
-      full = `Edit image 0: the same man, same face, same pose, same clothes and same jeans wash as in image 0, changing only what this describes: ${full}`;
+      full = `Edit image 0: the same person, same face, same pose and same clothes as in image 0, changing only what this describes: ${full}`;
     }
     const buf = await generateCloudflare(full, kind, refs);
     return addAsset(buf, { tags, kind, source: `ai (flux 2${refs.length ? ", with reference" : ""})`, prompt });
@@ -259,14 +259,14 @@ function variedLook(prompt) {
   for (const c of String(prompt)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return `a different face from any previous image: ${LOOKS[h % LOOKS.length]}, age ${21 + (h % 8)}`;
 }
-const withLook = (prompt, kind, hasReference) => (kind === "model" && !hasReference && !/same man/i.test(prompt) && !/^Model:/i.test(prompt) ? `${prompt}, ${variedLook(prompt)}` : prompt);
+const withLook = (prompt, kind, hasReference) => (kind === "model" && !hasReference && !/same (man|person)/i.test(prompt) && !/^Model:/i.test(prompt) ? `${prompt}, ${variedLook(prompt)}` : prompt);
 
 export function appPrompt({ prompt, kind, hasReference, refMode = "edit" }) {
   prompt = withLook(prompt, kind, hasReference);
   const frame = kind === "model" || kind === "host" || kind === "cover" ? "Vertical 9:16 photo." : "Square photo.";
   const ref =
     hasReference && (kind === "host" || (kind === "model" && refMode === "person"))
-      ? "Use the attached photo as the reference: the exact same man with an identical face, hairstyle, skin tone and outfit. "
+      ? "Use the attached photo as the reference: the exact same person with an identical face, hairstyle, skin tone and clothes. "
       : hasReference
         ? "Use the attached photo(s) as reference. "
         : "";
