@@ -194,5 +194,5 @@ packs/                your reels (git-ignored)
 - **Structured output everywhere.** Every Claude call returns JSON against a schema, so each step can be checked and edited before the next one runs.
 - **A review loop, not one shot.** A separate reviewer pass catches weak hooks and filler before any money is spent on voice or images.
 - **Images over AI video.** Still images with designed motion are cheaper, more consistent and easier to fix than generated video. Video is used only when something really has to move.
-- **Learn principles, not templates.** Reference reels become style cards with ingredients, so reels don't all look the same.
+- **Templates set the story, styles add the look.** A template decides how a topic is told; reference reels become style cards whose ingredients are mixed in, so reels don't all look the same.
 - **Cache everything.** Voice, images and cutouts are keyed by their inputs, so an edit only rebuilds what changed.
