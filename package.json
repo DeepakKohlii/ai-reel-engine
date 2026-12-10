@@ -5,7 +5,9 @@
   "type": "module",
   "description": "AI pipeline that turns any topic into a finished reel.",
   "scripts": {
-    "start": "node --watch-path=./src src/server.js"
+    "start": "node --watch-path=./src src/server.js",
+    "test": "node --test test/*.test.js",
+    "check": "node scripts/check.js"
   },
   "engines": {
     "node": ">=20"

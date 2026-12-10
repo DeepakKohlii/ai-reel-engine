@@ -1,5 +1,7 @@
 # AI Reel Engine
 
+[![CI](https://github.com/DeepakKohlii/ai-reel-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/DeepakKohlii/ai-reel-engine/actions/workflows/ci.yml)
+
 Type a topic, get a finished Instagram reel. The engine writes the script, has it reviewed and rewritten, records the voice, finds or generates the images, designs and animates every beat, checks its own render, and exports the video with a cover and caption.
 
 Everything runs on your machine with your own keys. There is no server and no account.
@@ -184,9 +186,19 @@ src/
     editorial/        kinetic typography format
   motions/            motion plugins and previews
 public/               the web UI
+test/                 unit tests
 assets/               style cards, pronunciation, preferences
 packs/                your reels (git-ignored)
 ```
+
+## Tests
+
+```bash
+npm test        # unit tests (node:test)
+npm run check   # syntax check of every JS file
+```
+
+Both run on every push through GitHub Actions.
 
 ## Design decisions
 
